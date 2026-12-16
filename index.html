@@ -461,6 +461,9 @@ html[data-theme="dark"] .prev{background:#161616}
   .hrow .thumb{width:140px;flex-basis:140px}
   .modal-card{margin-top:3vh;max-height:94vh;border-radius:14px}
   .prev .thumb{width:110px;flex-basis:110px}
+  .prev{padding:9px;gap:10px}
+  .prev .info .t{font-size:12.5px;line-height:1.35}
+  .prev .info .s{font-size:11.5px}
   .row2{grid-template-columns:1fr}
   .rail-item .thumb{width:150px;flex-basis:150px}
 }
@@ -1020,7 +1023,7 @@ function openAdd(prefill){
       </label>
       <div class="prev" id="prev">
         <div class="thumb"><div class="ph">${I.play}</div></div>
-        <div class="info"><div class="t">링크를 붙여넣으면 썸네일이 표시됩니다</div><div class="s">제목과 채널명은 자동으로 채워집니다</div></div>
+        <div class="info"><div class="t">링크를 붙여넣으면 썸네일이 나옵니다</div><div class="s">제목·채널명 자동 입력</div></div>
       </div>`}
       <label class="field"><span>제목</span>
         <input class="inp" id="f-title" placeholder="영상 제목" value="${v? esc(v.title):''}">
@@ -1055,7 +1058,7 @@ function openAdd(prefill){
     if(!prev) return;
     if(!parsed){
       prev.innerHTML = `<div class="thumb"><div class="ph">${I.play}</div></div>
-        <div class="info"><div class="t">링크를 붙여넣으면 썸네일이 표시됩니다</div><div class="s">제목과 채널명은 자동으로 채워집니다</div></div>`;
+        <div class="info"><div class="t">링크를 붙여넣으면 썸네일이 나옵니다</div><div class="s">제목·채널명 자동 입력</div></div>`;
       prev.classList.remove('err');
       return;
     }
