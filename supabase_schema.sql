@@ -8,7 +8,7 @@
 -- · moonil_videos    : 저장된 유튜브 영상 (재생목록 category + 세부 리스트 list_name + 조회수 view_count)
 -- · moonil_playlists : 재생목록 이름 (사용자가 추가·이름 변경·삭제)
 -- · moonil_lists     : 재생목록 안의 세부 리스트 (선택 사항, 사용자가 추가·이름 변경·삭제)
--- · moonil_comments  : 영상 댓글 (기기별 author_id, 관리자 댓글 is_admin, 작성자 이름 author)
+-- · moonil_comments  : 영상 댓글 (기기별 author_id, 관리자 댓글 is_admin, 고정 댓글 is_pinned, 작성자 이름 author)
 --
 -- 이 앱은 로그인 없이 anon key 로 누구나 읽고 쓰는 공개 보관함입니다.
 -- 아래 RLS 정책은 anon 역할에 select/insert/update/delete 를 모두 허용합니다.
@@ -53,13 +53,15 @@ create table if not exists public.moonil_comments (
   author      text not null default '' check (char_length(author) <= 60),
   author_id   text not null default '',
   is_admin    boolean not null default false,
+  is_pinned   boolean not null default false,
   content     text not null default '' check (char_length(content) between 1 and 2000),
   created_at  timestamptz not null default now()
 );
 
--- 이미 moonil_comments 를 만들어 둔 프로젝트라면 작성자 기기 ID(author_id)·관리자 여부(is_admin) 컬럼 추가
+-- 이미 moonil_comments 를 만들어 둔 프로젝트라면 작성자 기기 ID(author_id)·관리자 여부(is_admin)·고정 여부(is_pinned) 컬럼 추가
 alter table public.moonil_comments add column if not exists author_id text not null default '';
 alter table public.moonil_comments add column if not exists is_admin boolean not null default false;
+alter table public.moonil_comments add column if not exists is_pinned boolean not null default false;
 
 create index if not exists moonil_videos_added_at_idx on public.moonil_videos (added_at desc);
 create index if not exists moonil_lists_position_idx on public.moonil_lists (playlist, position);

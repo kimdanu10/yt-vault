@@ -532,9 +532,13 @@ html[data-theme="dark"] .prev{background:#161616}
 }
 
 /* ============ admin mode ============ */
+.admin-mini-badge{display:none;align-items:center;height:22px;padding:0 8px;border-radius:11px;background:#ffb020;color:#1a1300;font-size:11.5px;font-weight:800;letter-spacing:.2px;white-space:nowrap;flex:0 0 auto}
+body.admin-mode .hdr-admin-badge{display:inline-flex}
+body.admin-mode .side-foot .side-admin-badge{display:inline-flex;margin-top:6px}
+body.admin-mode .brand-logo{box-shadow:0 0 0 2px #ffb020}
+@media (max-width:640px){ body.admin-mode .hdr-admin-badge{display:none} }
 body:not(.admin-mode) .btn-add,
-body:not(.admin-mode) .fab,
-body:not(.admin-mode) .backup-btn{display:none !important}
+body:not(.admin-mode) .fab{display:none !important}
 .admin-bar{
   display:flex;align-items:center;gap:10px;flex-wrap:wrap;
   background:linear-gradient(90deg,rgba(255,176,32,.16),rgba(255,0,51,.10));
@@ -587,6 +591,11 @@ html[data-theme="light"] .cm-link{color:#1c62b9}
   display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:10px;
   background:#ffb020;color:#1a1300;font-size:11px;font-weight:800;letter-spacing:.1px;white-space:nowrap;
 }
+.cm-pin-badge{
+  display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:10px;
+  background:rgba(62,166,255,.18);color:var(--blue);font-size:11px;font-weight:700;letter-spacing:.1px;white-space:nowrap;
+}
+html[data-theme="light"] .cm-pin-badge{color:#1c62b9;background:rgba(28,98,185,.12)}
 .cm-text{margin-top:3px;font-size:13.5px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
 .cm-acts{display:flex;gap:4px;margin-top:6px}
 .cm-act{font-size:12px;font-weight:600;color:var(--text-2);padding:4px 8px;border-radius:8px}
@@ -640,6 +649,7 @@ html[data-theme="dark"] .adm-pl-row{background:#161616}
     <img class="brand-logo" src="logo.jpg" alt="문일고등학교 교표" width="32" height="32">
     <span class="brand-name">MOONIL</span>
   </a>
+  <span class="admin-mini-badge hdr-admin-badge" id="adminModeBadge" title="관리자 모드 — 로고를 1초 안에 5번 누르면 일반 모드로 전환" aria-label="관리자 모드">관리자</span>
 
   <div class="searchbar">
     <form class="searchbox" id="searchForm" autocomplete="off">
@@ -665,9 +675,6 @@ html[data-theme="dark"] .adm-pl-row{background:#161616}
     </button>
     <button class="icon-btn" data-act="theme" id="themeBtn" aria-label="테마 전환" title="다크/라이트 모드">
       <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36A6.5 6.5 0 0 1 12 3z"/></svg>
-    </button>
-    <button class="icon-btn backup-btn" data-act="backup" aria-label="백업" title="JSON 백업 / 불러오기">
-      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 8a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0-5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg>
     </button>
   </div>
 </header>
@@ -704,7 +711,6 @@ html[data-theme="dark"] .adm-pl-row{background:#161616}
 
 <div class="toasts" id="toasts"></div>
 <div class="modal-host" id="modalHost"></div>
-<input type="file" id="importFile" accept="application/json,.json" hidden>
 
 <script>
 /* =========================================================
@@ -849,7 +855,7 @@ let comments = lsGet(KEY.comments, []);
 if(!Array.isArray(comments)) comments = [];
 comments = comments.filter(c=> c && c.id && c.videoId).map(c=>({
   id:String(c.id), videoId:String(c.videoId), author:String(c.author||''), authorId:String(c.authorId||''),
-  isAdmin:c.isAdmin === true, content:String(c.content||''), createdAt:c.createdAt || new Date().toISOString(),
+  isAdmin:c.isAdmin === true, isPinned:c.isPinned === true, content:String(c.content||''), createdAt:c.createdAt || new Date().toISOString(),
   _pending: c._pending === true
 }));
 
@@ -1020,7 +1026,8 @@ function renderSide(){
         ? `<b>${VV.length}개 영상</b> 공유 링크로 받은 목록<br>내 목록은 그대로 유지됩니다.`
         : cloud.active
           ? `<b>${VV.length}개 영상</b> 저장됨 · ${PP.length}개 재생목록<br>모든 기기와 실시간 공유 중입니다.`
-          : `<b>${VV.length}개 영상</b> 저장됨 · ${PP.length}개 재생목록<br>이 브라우저에만 저장됩니다. 기기 이동은 <b>백업 → JSON 내보내기</b>.`}
+          : `<b>${VV.length}개 영상</b> 저장됨 · ${PP.length}개 재생목록<br>이 브라우저에만 저장됩니다.`}
+      ${adminMode && !shared ? '<br><span class="admin-mini-badge side-admin-badge">관리자 모드</span>' : ''}
     </div>`;
 }
 
@@ -1080,7 +1087,7 @@ function renderHome(){
   const list = filtered();
   const canEdit = !shared && adminMode;
   const chips = ['전체', ...PP, ...allTags().filter(t=>!PP.includes(t))];
-  const shareBtn = `<button class="btn ghost sm share-sm" data-act="share-list">${I.link}공유 링크 복사</button>`;
+  const shareBtn = `<button class="btn ghost sm share-sm" data-act="share-list">${I.link}${esc(shareLabel())}</button>`;
   const addBtn = canEdit ? `<button class="btn ghost sm" data-act="open-add">${I.plus}영상 추가</button>` : '';
   const inPlaylist = !!(activeChip && activeChip !== '전체');
   const subLists = inPlaylist ? listsOf(activeChip) : [];
@@ -1158,15 +1165,46 @@ function renderCommentsSection(v){
   </section>`;
 }
 
-function renderWatch(v){
-  if(!v) return emptyHTML('영상을 찾을 수 없습니다', '삭제되었거나 주소가 잘못되었습니다.', '홈으로', 'nav-home');
-  const ch = v.channel || '알 수 없는 채널';
-  const isLiked = liked.includes(v.id);
+let railHtmlCache = '';
+function watchRailInner(v){
   const others = V().filter(x=>x.id!==v.id).sort((a,b)=>{
     const ac = (a.category===v.category)?0:1, bc = (b.category===v.category)?0:1;
     if(ac!==bc) return ac-bc;
     return new Date(b.addedAt)-new Date(a.addedAt);
   }).slice(0, 20);
+  return `<div class="rail-hd"><h3>다음 영상</h3><span class="t">${others.length}개</span></div>
+      ${others.length? others.map(o=>`
+        <button class="rail-item" data-act="open" data-id="${o.id}">
+          ${thumbMarkup(o)}
+          <div class="rail-meta">
+            <h4>${esc(o.title)}</h4>
+            <p class="clamp">${esc(o.channel||'알 수 없는 채널')}</p>
+            <p class="clamp">${esc(o.category||'미분류')} · ${esc(fmtDate(o.addedAt))}</p>
+          </div>
+        </button>`).join('')
+      : `<div class="empty" style="padding:32px 8px"><p>다른 영상이 없습니다.</p></div>`}`;
+}
+/* 다른 기기의 변경(조회수·제목·다음 영상 목록)을 재생을 끊지 않고 시청 화면에 반영 */
+function refreshWatchLive(wid){
+  const v = findVideo(wid); if(!v) return;
+  const ve = document.getElementById('wViews');
+  if(ve) ve.textContent = `조회수 ${fmtViews(v.viewCount)}회`;
+  const t = document.querySelector('.w-title');
+  if(t && t.textContent !== v.title) t.textContent = v.title;
+  const de = document.querySelector('.w-desc .body');
+  if(de){ const memo = v.memo || (adminMode ? '메모가 없습니다. ‘수정’에서 설명이나 메모를 남겨 보세요.' : '메모가 없습니다.'); if(de.textContent !== memo) de.textContent = memo; }
+  const ch = document.querySelector('.w-chan .nm');
+  if(ch && ch.textContent !== (v.channel || '알 수 없는 채널')) ch.textContent = v.channel || '알 수 없는 채널';
+  const rail = document.getElementById('watchRail');
+  if(rail){ const html = watchRailInner(v); if(html !== railHtmlCache){ rail.innerHTML = html; railHtmlCache = html; } }
+  document.title = v.title + ' — MOONIL';
+}
+
+function renderWatch(v){
+  if(!v) return emptyHTML('영상을 찾을 수 없습니다', '삭제되었거나 주소가 잘못되었습니다.', '홈으로', 'nav-home');
+  const ch = v.channel || '알 수 없는 채널';
+  const isLiked = liked.includes(v.id);
+  const railHtml = watchRailInner(v); railHtmlCache = railHtml;
   const embed = `https://www.youtube.com/embed/${v.ytId}?autoplay=1&rel=0&modestbranding=1`;
 
   return `<div class="watch">
@@ -1199,19 +1237,7 @@ function renderWatch(v){
       </div>
       ${renderCommentsSection(v)}
     </div>
-    <aside class="watch-rail">
-      <div class="rail-hd"><h3>다음 영상</h3><span class="t">${others.length}개</span></div>
-      ${others.length? others.map(o=>`
-        <button class="rail-item" data-act="open" data-id="${o.id}">
-          ${thumbMarkup(o)}
-          <div class="rail-meta">
-            <h4>${esc(o.title)}</h4>
-            <p class="clamp">${esc(o.channel||'알 수 없는 채널')}</p>
-            <p class="clamp">${esc(o.category||'미분류')} · ${esc(fmtDate(o.addedAt))}</p>
-          </div>
-        </button>`).join('')
-      : `<div class="empty" style="padding:32px 8px"><p>다른 영상이 없습니다.</p></div>`}
-    </aside>
+    <aside class="watch-rail" id="watchRail">${railHtml}</aside>
   </div>`;
 }
 
@@ -1249,39 +1275,27 @@ function parseHash(){
 }
 
 let lastHash = null;
-function adminBarHTML(){
-  if(!adminMode || shared) return '';
-  return `<div class="admin-bar" id="adminBar">
-    <span class="admin-badge" id="adminBadge">${I.shield}관리자 모드</span>
-    <span class="admin-bar-txt">영상·재생목록·리스트 편집과 모든 댓글 관리가 가능합니다.</span>
-    <div class="admin-bar-btns">
-      <button class="btn sm admin-btn-panel" data-act="admin-panel" type="button">관리자 패널</button>
-      <button class="btn ghost sm" data-act="admin-exit" type="button">일반 모드로</button>
-    </div>
-  </div>`;
-}
 function render(){
   document.body.classList.toggle('shared-mode', !!shared);
   document.body.classList.toggle('admin-mode', adminMode);
   const r = parseHash();
   renderSide();
   const banner = sharedBannerHTML();
-  const adminBar = adminBarHTML();
   if(r.view !== 'watch' || shared) stopCommentSync();
 
   if(r.view === 'home'){
     if(r.playlist && r.playlist !== activeChip){ activeChip = r.playlist; activeList = '전체'; }
     if(!r.playlist) activeChip = activeChip || '전체';
     if(activeList !== '전체' && !listsOf(activeChip).includes(activeList)) activeList = '전체';
-    $('#main').innerHTML = banner + adminBar + renderHome();
+    $('#main').innerHTML = banner + renderHome();
   } else if(r.view === 'watch'){
     const v = findVideo(r.id);
-    $('#main').innerHTML = banner + adminBar + `<div class="chips" style="visibility:hidden;height:0;padding:0"></div>` + renderWatch(v);
+    $('#main').innerHTML = banner + `<div class="chips" style="visibility:hidden;height:0;padding:0"></div>` + renderWatch(v);
     if(v && !shared) startCommentSync(r.id);
   } else if(r.view === 'liked'){
-    $('#main').innerHTML = banner + adminBar + renderLiked();
+    $('#main').innerHTML = banner + renderLiked();
   } else if(r.view === 'history'){
-    $('#main').innerHTML = banner + adminBar + renderHistory();
+    $('#main').innerHTML = banner + renderHistory();
   }
   // bottom nav active
   $$('#bnav button').forEach(b=>{
@@ -1876,136 +1890,47 @@ function guardAdmin(){
   toast('관리자 모드에서만 사용할 수 있습니다','warn');
   return false;
 }
-function setAdminMode(on, openPanel){
+function setAdminMode(on){
   const was = adminMode;
   adminMode = !!on;
   lsSet(KEY.admin, adminMode);
   document.body.classList.toggle('admin-mode', adminMode);
   if(!adminMode) closeModal();
   if(was !== adminMode) render();
-  if(adminMode && openPanel) openAdminPanel();
-  if(adminMode && !was) toast('관리자 모드가 켜졌습니다');
-  else if(!adminMode && was) toast('일반 모드로 돌아왔습니다');
-}
-function adminRecentHTML(){
-  const recent = comments.slice().sort((a,b)=> new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 30);
-  if(!recent.length) return `<p class="hint" style="margin:0">아직 댓글이 없습니다.</p>`;
-  return recent.map(c=>{
-    const v = videos.find(x=>x.id===c.videoId);
-    return `<div class="adm-cm" data-cid="${esc(c.id)}">
-      <div class="adm-cm-main">
-        <div class="adm-cm-top">${c.isAdmin?'<span class="cm-admin-badge">관리자</span>':''}<b>${esc(c.author||'이름 없음')}</b><span class="cm-time">${esc(fmtDate(c.createdAt))}</span></div>
-        <div class="adm-cm-video">${esc(v? v.title : '삭제된 영상')}</div>
-        <div class="adm-cm-text">${esc(c.content)}</div>
-      </div>
-      <div class="adm-cm-acts">
-        <button class="btn ghost sm" data-act="comment-rename" data-id="${esc(c.id)}" data-from="panel" type="button">${I.edit}이름 수정</button>
-        <button class="btn ghost sm danger" data-act="comment-delete" data-id="${esc(c.id)}" data-from="panel" type="button">${I.trash}삭제</button>
-      </div>
-    </div>`;
-  }).join('');
-}
-function adminPanelHTML(){
-  const VV = V();
-  const totalViews = VV.reduce((s,v)=> s + (Number(v.viewCount)||0), 0);
-  const cmOff = cloud.enabled && cloud.commentsTable === false;
-  return `
-    <div class="modal-hd"><h2>관리자 패널</h2><button class="icon-btn" data-act="close-modal" aria-label="닫기">${I.close}</button></div>
-    <div class="modal-bd">
-      <div class="adm-stats">
-        <div class="adm-stat"><b id="admStatVideos">${VV.length}</b><span>총 영상 수</span></div>
-        <div class="adm-stat"><b id="admStatViews">${totalViews.toLocaleString('ko-KR')}</b><span>총 조회수</span></div>
-        <div class="adm-stat"><b id="admStatComments">${comments.length}</b><span>댓글 수</span></div>
-        <div class="adm-stat"><b id="admStatPlaylists">${P().length}</b><span>재생목록 수</span></div>
-      </div>
-      <div class="adm-quick">
-        <button class="btn primary sm" data-act="admin-add-video" type="button">${I.plus}영상 추가</button>
-        <button class="btn sm" data-act="admin-playlists" type="button">${I.list}재생목록 관리</button>
-        <button class="btn ghost sm" data-act="admin-exit" type="button">일반 모드로 나가기</button>
-      </div>
-      <div class="adm-sec-hd"><h3>최근 댓글</h3><span id="admCmSub">${comments.length}개 · 최신순</span></div>
-      <div id="admComments" class="adm-comments">${adminRecentHTML()}</div>
-      <p class="adm-hint" id="admCmHint"${cmOff ? '' : ' hidden'}>댓글 공유 DB(moonil_comments)가 아직 없어 이 기기에 저장된 댓글만 보입니다.</p>
-    </div>`;
-}
-function updateAdminPanelComments(){
-  const box = $('#admComments'); if(!box) return;
-  box.innerHTML = adminRecentHTML();
-  const stat = $('#admStatComments'); if(stat) stat.textContent = comments.length;
-  const sub = $('#admCmSub'); if(sub) sub.textContent = `${comments.length}개 · 최신순`;
-  const hint = $('#admCmHint'); if(hint) hint.hidden = !(cloud.enabled && cloud.commentsTable === false);
-  const vstat = $('#admStatVideos'); if(vstat) vstat.textContent = V().length;
-  const pstat = $('#admStatPlaylists'); if(pstat) pstat.textContent = P().length;
-  const viewstat = $('#admStatViews'); if(viewstat) viewstat.textContent = V().reduce((s,v)=> s + (Number(v.viewCount)||0), 0).toLocaleString('ko-KR');
-}
-async function refreshAdminComments(){
-  if(cloud.enabled && !shared){
-    const ok = cloud.commentsTable === true || await detectCommentsTable();
-    if(ok){
-      try{
-        const rows = await rest('moonil_comments?select=*&order=created_at.desc&limit=1000');
-        const list = (Array.isArray(rows) ? rows : []).map(commentRowToObj).filter(c=>c.id);
-        const ids = new Set(list.map(c=>c.id));
-        const pending = comments.filter(c=> c._pending && !ids.has(c.id));
-        comments = [...pending, ...list];
-        lsSet(KEY.comments, comments);
-      }catch(e){}
-    }
-  }
-  updateAdminPanelComments();
-  updateCommentsUI();
-}
-function openAdminPanel(){
-  if(!isAdmin()) return;
-  openModal(adminPanelHTML(), 'admin-modal');
-  refreshAdminComments();
-}
-function openAdminPlaylists(){
-  if(!guardAdmin()) return;
-  const rows = playlists.map(p=>{
-    const cnt = videos.filter(v=>v.category===p).length;
-    return `<div class="adm-pl-row" data-pl-row="${esc(p)}">
-      <span class="nm">${esc(p)}</span><span class="cnt">${cnt}개</span>
-      <button class="btn ghost sm" data-act="adm-pl-rename" data-name="${esc(p)}" type="button">이름 변경</button>
-      <button class="btn ghost sm" data-act="adm-pl-clear" data-name="${esc(p)}" type="button">비우기</button>
-      <button class="btn ghost sm danger" data-act="adm-pl-delete" data-name="${esc(p)}" type="button">삭제</button>
-    </div>`;
-  }).join('');
-  openModal(`
-    <div class="modal-hd"><h2>재생목록 관리</h2><button class="icon-btn" data-act="close-modal" aria-label="닫기">${I.close}</button></div>
-    <div class="modal-bd">
-      <div id="admPlList">${rows || '<p class="hint" style="margin:0 0 10px">재생목록이 없습니다.</p>'}</div>
-      <div class="lm-add">
-        <input class="inp" id="admNewPl" placeholder="새 재생목록 이름 (예: 운동, 여행)" autocomplete="off" maxlength="60">
-        <button class="btn primary" data-act="adm-pl-add" type="button">${I.plus}추가</button>
-      </div>
-    </div>
-    <div class="modal-ft"><button class="btn ghost" data-act="close-modal" type="button">닫기</button></div>`);
-  setTimeout(()=>{ const el = $('#admNewPl'); if(el){ el.addEventListener('keydown', e=>{ if(e.key==='Enter' && !e.isComposing){ e.preventDefault(); addAdminPlaylist(); } }); } }, 50);
-}
-function addAdminPlaylist(){
-  if(!guardAdmin()) return;
-  const el = $('#admNewPl'); if(!el) return;
-  const name = el.value.trim();
-  if(!name){ toast('재생목록 이름을 입력해 주세요','warn'); el.focus(); return; }
-  if(playlists.includes(name)){ toast('같은 이름이 이미 있습니다','warn'); return; }
-  playlists.push(name); lsSet(KEY.playlists, playlists); render();
-  openAdminPlaylists();
-  toast('재생목록을 만들었습니다');
-  cloudPush('재생목록 만들기', cloudSyncPlaylists);
+  if(adminMode && !was) toast('관리자 모드로 전환했습니다');
+  else if(!adminMode && was) toast('일반 모드로 전환했습니다');
 }
 
 /* ---------- comments ---------- */
 let cmTimer = null, cmVideoId = null, cmFp = '', cmListHtml = '', cmSeq = 0, cmHold = 0;
 function commentsFor(videoId){
-  return comments.filter(c=> c.videoId === videoId).sort((a,b)=> new Date(a.createdAt) - new Date(b.createdAt));
+  return comments.filter(c=> c.videoId === videoId).sort((a,b)=>{
+    const ap = a.isPinned ? 0 : 1, bp = b.isPinned ? 0 : 1;
+    if(ap !== bp) return ap - bp;   // 고정된 댓글은 최상단
+    return new Date(a.createdAt) - new Date(b.createdAt);
+  });
 }
 function commentRowToObj(r){
   return { id:String(r.id||''), videoId:String(r.video_id||''), author:String(r.author||''), authorId:String(r.author_id||''),
-    isAdmin: r.is_admin === true, content:String(r.content||''), createdAt: r.created_at || new Date().toISOString(), _pending:false };
+    isAdmin: r.is_admin === true, isPinned: r.is_pinned === true, content:String(r.content||''), createdAt: r.created_at || new Date().toISOString(), _pending:false };
 }
 function commentToRow(c){
   return { id:c.id, video_id:c.videoId, author:c.author||'', author_id:c.authorId||'', is_admin:!!c.isAdmin, content:c.content||'', created_at:c.createdAt || new Date().toISOString() };
+}
+async function postCommentRow(c){
+  /* is_pinned 컬럼이 아직 없는 스키마에서도 저장되도록: 컬럼 유무를 모르면 is_pinned 포함해 시도하고, 그 컬럼 오류면 빼고 재시도 */
+  const withPin = cloud.hasPinCol !== false;
+  const body = commentToRow(c);
+  if(withPin) body.is_pinned = !!c.isPinned;
+  try{
+    const rows = await rest('moonil_comments?on_conflict=id', { method:'POST', headers:{'Prefer':'resolution=merge-duplicates,return=representation'}, body });
+    if(Array.isArray(rows) && rows[0]) cloud.hasPinCol = Object.prototype.hasOwnProperty.call(rows[0], 'is_pinned');
+  }catch(e){
+    if(withPin && /is_pinned/i.test(String((e && e.message) || ''))){
+      cloud.hasPinCol = false;
+      await rest('moonil_comments?on_conflict=id', { method:'POST', headers:{'Prefer':'resolution=merge-duplicates,return=minimal'}, body: commentToRow(c) });
+    } else throw e;
+  }
 }
 function currentWatchId(){
   const m = String(location.hash||'').match(/^#\/watch\/(.+)$/);
@@ -2018,21 +1943,24 @@ function isOwnComment(c){
 }
 function canManageComment(c){ return isAdmin() || isOwnComment(c); }
 function commentItemHTML(c){
+  const admin = isAdmin();
   const own = isOwnComment(c);
-  const canDel = isAdmin() || own;
-  const canRen = canRenameAuthor(c);
+  const canEdit = admin || own;      // 본인 댓글 · 관리자(다른 기기 댓글 포함) 내용 수정
+  const canDel = admin || own;       // 본인 댓글 · 관리자(다른 기기 댓글 포함) 삭제
   const initial = (String(c.author||'?').trim()[0] || '?');
-  return `<div class="cm-item" data-cid="${esc(c.id)}">
+  return `<div class="cm-item${c.isPinned ? ' pinned' : ''}" data-cid="${esc(c.id)}">
     <div class="avatar cm-ava" style="--h:${hue(c.author)}">${esc(initial)}</div>
     <div class="cm-item-body">
       <div class="cm-meta">
+        ${c.isPinned ? '<span class="cm-pin-badge">📌 고정됨</span>' : ''}
         ${c.isAdmin ? '<span class="cm-admin-badge">관리자</span>' : ''}
         <span class="cm-author">${esc(c.author || '이름 없음')}</span>
         <span class="cm-time">${esc(fmtDate(c.createdAt))}</span>
       </div>
       <div class="cm-text">${esc(c.content)}</div>
-      ${(canDel || canRen) ? `<div class="cm-acts">
-        ${canRen ? `<button class="cm-act" data-act="comment-rename" data-id="${esc(c.id)}" type="button">이름 수정</button>` : ''}
+      ${(canEdit || canDel || admin) ? `<div class="cm-acts">
+        ${canEdit ? `<button class="cm-act" data-act="comment-edit" data-id="${esc(c.id)}" type="button">수정</button>` : ''}
+        ${admin ? `<button class="cm-act" data-act="comment-pin" data-id="${esc(c.id)}" type="button">${c.isPinned ? '고정 해제' : '고정'}</button>` : ''}
         ${canDel ? `<button class="cm-act danger" data-act="comment-delete" data-id="${esc(c.id)}" type="button">삭제</button>` : ''}
       </div>` : ''}
     </div>
@@ -2045,7 +1973,7 @@ function updateCommentsUI(videoId){
   const cnt = $('#cmCount'); if(cnt) cnt.textContent = `댓글 ${list.length}개`;
   const me = $('#cmMe');
   if(me){
-    if(isAdmin()) me.innerHTML = `<span class="cm-admin-badge">관리자</span><span class="cm-me-sub">관리자 이름으로 댓글을 씁니다</span>`;
+    if(isAdmin()) me.innerHTML = `<span class="cm-admin-badge">관리자</span>`;
     else me.innerHTML = `<span class="cm-me-nick">${esc(guestNick)}</span>`;
   }
   const ava = $('#cmMeAva');
@@ -2055,6 +1983,7 @@ function updateCommentsUI(videoId){
     let msg = '';
     if(!cloud.enabled) msg = '공유 DB가 연결되지 않아 댓글이 이 기기에만 저장됩니다.';
     else if(cloud.commentsTable === false) msg = '댓글 공유 DB가 아직 준비되지 않아 이 기기에만 저장됩니다. (관리자가 SQL을 실행하면 모든 기기와 공유됩니다)';
+    else if(isAdmin() && cloud.hasPinCol === false) msg = '댓글 고정 컬럼(is_pinned)이 아직 없어 고정 상태가 이 기기에만 적용됩니다. SQL을 실행하면 모든 기기에 반영됩니다.';
     notice.hidden = !msg;
     notice.textContent = msg;
   }
@@ -2082,25 +2011,38 @@ async function loadComments(videoId){
   const ok = cloud.commentsTable === true ? true : await detectCommentsTable();
   if(!ok){ updateCommentsUI(videoId); return; }
   const seq = cmSeq;
+  const q = 'moonil_comments?video_id=eq.' + encodeURIComponent(videoId) + '&select=*&order=created_at.asc,id.asc&limit=500';
   let rows;
-  try{
-    rows = await rest('moonil_comments?video_id=eq.' + encodeURIComponent(videoId) + '&select=*&order=created_at.asc,id.asc&limit=500');
-  }catch(e){ updateCommentsUI(videoId); return; }
-  if(cmVideoId !== videoId || seq !== cmSeq || cmHold > 0) return;   // 다른 영상으로 이동·이름 변경 중·그사이 댓글 변경
-  const server = (Array.isArray(rows) ? rows : []).map(commentRowToObj).filter(c=>c.id);
+  try{ rows = await rest(q); }
+  catch(e){ updateCommentsUI(videoId); return; }
+  if(cmVideoId !== videoId || seq !== cmSeq || cmHold > 0) return;   // 다른 영상으로 이동·수정/고정 중·그사이 댓글 변경
+  let rawRows = Array.isArray(rows) ? rows : [];
+  if(rawRows.length) cloud.hasPinCol = Object.prototype.hasOwnProperty.call(rawRows[0], 'is_pinned');
+  let server = rawRows.map(commentRowToObj).filter(c=>c.id);
   const pending = comments.filter(c=> c.videoId === videoId && c._pending);
+  let flushed = false;
   if(pending.length){
     for(const p of pending){
-      try{
-        await rest('moonil_comments?on_conflict=id', { method:'POST', headers:{'Prefer':'resolution=merge-duplicates,return=minimal'}, body: commentToRow(p) });
-        p._pending = false;
-      }catch(e){ break; }
+      try{ await postCommentRow(p); p._pending = false; flushed = true; }
+      catch(e){ break; }
     }
   }
+  if(flushed){
+    const seq2 = cmSeq;
+    try{
+      rows = await rest(q);
+      if(cmVideoId !== videoId || seq2 !== cmSeq || cmHold > 0) return;
+      server = (Array.isArray(rows) ? rows : []).map(commentRowToObj).filter(c=>c.id);
+    }catch(e){}
+  }
   const keepPending = comments.filter(c=> c.videoId === videoId && c._pending);
-  const ids = new Set(server.map(c=>c.id));
+  if(cloud.hasPinCol === false){
+    /* is_pinned 컬럼이 아직 없는 스키마: 이 기기에서 고정한 상태를 폴링이 지우지 않도록 유지 */
+    const prev = new Map(comments.map(c=>[c.id, c]));
+    server.forEach(s=>{ const o = prev.get(s.id); if(o && o.isPinned) s.isPinned = true; });
+  }
   const merged = [...server.filter(s=> !keepPending.some(p=>p.id===s.id)), ...keepPending];
-  const sig = JSON.stringify(merged.map(c=>[c.id, c.author, c.authorId, c.isAdmin, c.content, c.createdAt, !!c._pending]));
+  const sig = JSON.stringify(merged.map(c=>[c.id, c.author, c.authorId, c.isAdmin, c.content, c.createdAt, !!c._pending, !!c.isPinned]));
   const others = comments.filter(c=> c.videoId !== videoId);
   comments = [...others, ...merged];
   lsSet(KEY.comments, comments.slice(0, 2000));
@@ -2116,7 +2058,7 @@ function startCommentSync(videoId){
     cmTimer = setInterval(()=>{
       if(document.hidden) return;
       if(cmVideoId === videoId && currentWatchId() === videoId) loadComments(videoId);
-    }, 5000);
+    }, 2500);
   }
 }
 function stopCommentSync(){
@@ -2133,38 +2075,144 @@ async function submitComment(){
   const c = {
     id: 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2,8),
     videoId, author: admin ? '관리자' : guestNick, authorId: guestId,
-    isAdmin: admin, content: text, createdAt: new Date().toISOString(), _pending: false
+    isAdmin: admin, isPinned: false, content: text, createdAt: new Date().toISOString(), _pending: false
   };
-  cmSeq++;
+  cmSeq++; cmHold++;
   comments.push(c);
   lsSet(KEY.comments, comments);
   ta.value = ''; ta.style.height = '';
   updateCommentsUI(videoId);
   toast('댓글을 등록했습니다');
-  if(!cloud.enabled || shared){ c._pending = true; lsSet(KEY.comments, comments); return; }
-  const ok = cloud.commentsTable === true || await detectCommentsTable();
-  if(!ok){ c._pending = true; lsSet(KEY.comments, comments); updateCommentsUI(videoId); return; }
   try{
-    await rest('moonil_comments?on_conflict=id', { method:'POST', headers:{'Prefer':'resolution=merge-duplicates,return=minimal'}, body: commentToRow(c) });
-    c._pending = false; lsSet(KEY.comments, comments);
-  }catch(e){
-    c._pending = true; lsSet(KEY.comments, comments);
-    toast('댓글을 공유 DB에 저장하지 못했습니다 · 이 기기에만 보관합니다','warn');
+    if(!cloud.enabled || shared){ c._pending = true; lsSet(KEY.comments, comments); return; }
+    const ok = cloud.commentsTable === true || await detectCommentsTable();
+    if(!ok){ c._pending = true; lsSet(KEY.comments, comments); updateCommentsUI(videoId); return; }
+    try{
+      await postCommentRow(c);
+      c._pending = false; lsSet(KEY.comments, comments);
+    }catch(e){
+      c._pending = true; lsSet(KEY.comments, comments);
+      toast('댓글을 공유 DB에 저장하지 못했습니다 · 이 기기에만 보관합니다','warn');
+    }
+  } finally {
+    cmSeq++;
+    cmHold = Math.max(0, cmHold - 1);
   }
 }
 async function deleteComment(id, from){
   const c = comments.find(x=>x.id===id); if(!c) return;
+  /* 관리자는 author_id가 다른 남의 댓글도 삭제 가능, 일반 유저는 본인 댓글만 */
   if(!canManageComment(c)){ toast('본인 댓글만 삭제할 수 있습니다','warn'); return; }
   if(!confirm('이 댓글을 삭제할까요?')) return;
-  cmSeq++;
+  cmSeq++; cmHold++;
   comments = comments.filter(x=>x.id!==id);
   lsSet(KEY.comments, comments);
   updateCommentsUI(c.videoId);
-  if(from === 'panel' && $('#admComments')) updateAdminPanelComments();
   toast('댓글을 삭제했습니다');
-  if(!cloud.enabled || shared || cloud.commentsTable !== true) return;
-  try{ await rest('moonil_comments?id=eq.' + encodeURIComponent(id), { method:'DELETE' }); }
-  catch(e){ toast('공유 DB에서 댓글을 삭제하지 못했습니다','warn'); }
+  try{
+    if(cloud.enabled && !shared){
+      const ok = cloud.commentsTable === true || await detectCommentsTable();
+      if(ok){
+        try{ await rest('moonil_comments?id=eq.' + encodeURIComponent(id), { method:'DELETE' }); }
+        catch(e){ toast('공유 DB에서 댓글을 삭제하지 못했습니다','warn'); }
+      }
+    }
+  } finally {
+    cmSeq++;
+    cmHold = Math.max(0, cmHold - 1);
+  }
+}
+let editCtx = null;
+function openEditCommentModal(id, from){
+  const c = comments.find(x=>x.id===id); if(!c) return;
+  if(!(isAdmin() || isOwnComment(c))){ toast('본인 댓글 또는 관리자만 수정할 수 있습니다','warn'); return; }
+  editCtx = { id, from: from || null };
+  openModal(`
+    <div class="modal-hd"><h2>댓글 수정</h2><button class="icon-btn" data-act="close-modal" aria-label="닫기">${I.close}</button></div>
+    <div class="modal-bd">
+      <p class="hint" style="margin:0 0 12px">${c.isAdmin ? '<span class="cm-admin-badge">관리자</span> ' : ''}<b>${esc(c.author || '이름 없음')}</b> · ${esc(fmtDate(c.createdAt))}</p>
+      <label class="field"><span>댓글 내용 <em>최대 1000자 · Ctrl+Enter로 저장</em></span>
+        <textarea class="inp" id="ce-content" rows="4" maxlength="1000">${esc(c.content)}</textarea></label>
+    </div>
+    <div class="modal-ft">
+      <button class="btn ghost" data-act="close-modal" type="button">취소</button>
+      <button class="btn primary" data-act="submit-edit-comment" type="button">저장</button>
+    </div>`);
+  setTimeout(()=>{ const el = $('#ce-content'); if(el){ el.focus(); try{ el.setSelectionRange(el.value.length, el.value.length); }catch(e){} el.addEventListener('keydown', e=>{ if(e.key==='Enter' && (e.ctrlKey||e.metaKey)){ e.preventDefault(); submitEditComment(); } }); } }, 50);
+}
+async function submitEditComment(){
+  const el = $('#ce-content'); if(!el || !editCtx) return;
+  const ctx = editCtx;
+  const c = comments.find(x=>x.id===ctx.id); if(!c){ editCtx = null; closeModal(); return; }
+  const text = el.value.replace(/^\s+/,'').replace(/\s+$/,'');
+  if(!text){ toast('댓글 내용을 입력해 주세요','warn'); el.focus(); return; }
+  if(text.length > 1000){ toast('댓글은 1000자 이하로 입력해 주세요','warn'); el.focus(); return; }
+  editCtx = null;
+  closeModal();
+  if(text !== c.content) await applyCommentEdit(c.id, text);
+}
+async function applyCommentEdit(id, text){
+  const c = comments.find(x=>x.id===id); if(!c) return false;
+  if(!(isAdmin() || isOwnComment(c))){ toast('본인 댓글 또는 관리자만 수정할 수 있습니다','warn'); return false; }
+  cmSeq++; cmHold++;
+  c.content = text;
+  lsSet(KEY.comments, comments);
+  updateCommentsUI();
+  toast('댓글을 수정했습니다');
+  try{
+    if(cloud.enabled && !shared){
+      const ok = cloud.commentsTable === true || await detectCommentsTable();
+      if(ok){
+        try{ await rest('moonil_comments?id=eq.' + encodeURIComponent(id), { method:'PATCH', headers:{'Prefer':'return=minimal'}, body:{ content: text } }); }
+        catch(e){ toast('공유 DB에 댓글 수정을 반영하지 못했습니다','warn'); }
+      }
+    }
+  } finally {
+    cmSeq++;
+    cmHold = Math.max(0, cmHold - 1);
+  }
+  return true;
+}
+async function togglePinComment(id){
+  if(!isAdmin()){ toast('관리자 모드에서만 댓글을 고정할 수 있습니다','warn'); return; }
+  const c = comments.find(x=>x.id===id); if(!c) return;
+  const videoId = c.videoId;
+  const pin = !c.isPinned;
+  cmSeq++; cmHold++;
+  const unpinned = [];
+  comments.forEach(x=>{ if(x.videoId === videoId && x.id !== id && x.isPinned){ x.isPinned = false; unpinned.push(x.id); } });
+  c.isPinned = pin;
+  lsSet(KEY.comments, comments);
+  updateCommentsUI(videoId);
+  toast(pin ? '댓글을 고정했습니다' : '댓글 고정을 해제했습니다');
+  try{
+    if(cloud.enabled && !shared){
+      const ok = cloud.commentsTable === true || await detectCommentsTable();
+      if(ok){
+        if(cloud.hasPinCol === false){
+          updateCommentsUI(videoId);
+          toast('고정 컬럼(is_pinned)이 아직 없어 이 기기에만 적용됩니다','warn');
+        } else {
+          try{
+            const jobs = [];
+            for(const uid of unpinned) jobs.push(rest('moonil_comments?id=eq.' + encodeURIComponent(uid), { method:'PATCH', headers:{'Prefer':'return=minimal'}, body:{ is_pinned: false } }));
+            jobs.push(rest('moonil_comments?id=eq.' + encodeURIComponent(id), { method:'PATCH', headers:{'Prefer':'return=minimal'}, body:{ is_pinned: pin } }));
+            await Promise.all(jobs);
+            cloud.hasPinCol = true;
+          }catch(e){
+            if(/is_pinned/i.test(String((e && e.message) || ''))){
+              cloud.hasPinCol = false;
+              updateCommentsUI(videoId);
+              toast('고정 컬럼(is_pinned)이 아직 없어 이 기기에만 적용됩니다','warn');
+            } else toast('공유 DB에 고정 상태를 저장하지 못했습니다','warn');
+          }
+        }
+      }
+    }
+  } finally {
+    cmSeq++;
+    cmHold = Math.max(0, cmHold - 1);
+  }
 }
 function canRenameAuthor(target){
   if(isAdmin()) return true;
@@ -2201,7 +2249,6 @@ async function submitRenameAuthor(){
   renameCtx = null;
   closeModal();
   const ok = await applyAuthorRename(ctx.target, name);
-  if(ok && ctx.from === 'panel') openAdminPanel();
 }
 async function applyAuthorRename(target, rawName){
   const newName = String(rawName||'').trim().replace(/\s+/g,' ');
@@ -2222,7 +2269,6 @@ async function applyAuthorRename(target, rawName){
   if(isSelf){ guestNick = newName; lsSet(KEY.guestNick, guestNick); }
   lsSet(KEY.comments, comments);
   updateCommentsUI();
-  if($('#admComments')) updateAdminPanelComments();
   toast('이름을 바꿨습니다' + (changed > 1 ? ` · 댓글 ${changed}개 일괄 반영` : ''));
   try{
     if(cloud.enabled && !shared){
@@ -2265,66 +2311,11 @@ function deleteVideo(id){
   cloudPush('영상 삭제', ()=>cloudDeleteVideo(id));
 }
 
-/* ---------- backup ---------- */
-function backupMenu(anchor){
-  if(!guardAdmin()) return;
-  showPop(anchor, [
-    { label:'JSON 내보내기', icon:I.download, run:exportJSON },
-    { label:'JSON 불러오기', icon:I.upload, run:()=>$('#importFile').click() },
-    '-',
-    { label:'이 브라우저 데이터 초기화', icon:I.trash, danger:true, run:()=>{
-        if(confirm('저장한 영상·재생목록·기록을 모두 지울까요?\n내보낸 JSON이 있으면 나중에 되살릴 수 있습니다.')){
-          Object.values(KEY).forEach(k=>localStorage.removeItem(k));
-          location.reload();
-        }
-      } }
-  ], {head:'백업'});
-}
-function exportJSON(){
-  if(!guardAdmin()) return;
-  const data = {
-    app:'MOONIL', version:1, exportedAt:new Date().toISOString(),
-    videos, playlists, lists, liked, history
-  };
-  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
-  const a = document.createElement('a');
-  const d = new Date();
-  a.href = URL.createObjectURL(blob);
-  a.download = `moonil-backup-${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.json`;
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(()=>URL.revokeObjectURL(a.href), 3000);
-  toast('백업 파일을 내보냈습니다');
-}
-$('#importFile').addEventListener('change', e=>{
-  if(!guardAdmin()){ e.target.value=''; return; }
-  const f = e.target.files && e.target.files[0]; if(!f) return;
-  const rd = new FileReader();
-  rd.onload = () => {
-    try{
-      const d = JSON.parse(rd.result);
-      if(!d || !Array.isArray(d.videos)) throw new Error('형식');
-      if(!confirm(`영상 ${d.videos.length}개를 불러옵니다.\n지금 저장된 영상(${videos.length}개)은 교체됩니다. 계속할까요?`)) return;
-      videos = d.videos.map(v=>({ ...v, id: v.id || uid(), listName: typeof v.listName === 'string' ? v.listName : '' }));
-      if(Array.isArray(d.playlists) && d.playlists.length) playlists = d.playlists;
-      lists = normLists(d.lists || {});
-      videos.forEach(v=>{ if(v.category && v.listName){ if(!lists[v.category]) lists[v.category]=[]; if(!lists[v.category].includes(v.listName)) lists[v.category].push(v.listName); } });
-      liked = Array.isArray(d.liked)? d.liked : [];
-      history = Array.isArray(d.history)? d.history : [];
-      lsSet(KEY.videos, videos); lsSet(KEY.playlists, playlists); lsSet(KEY.lists, lists);
-      lsSet(KEY.liked, liked); lsSet(KEY.history, history);
-      render(); toast(`${videos.length}개 영상을 불러왔습니다`);
-      cloudPush('JSON 불러오기', cloudReplaceAll);
-    }catch(err){ toast('JSON 파일을 읽을 수 없습니다','warn'); }
-    finally{ e.target.value=''; }
-  };
-  rd.readAsText(f);
-});
-
 /* ---------- global click ---------- */
 const ADMIN_ONLY_ACTS = new Set([
   'open-add','new-playlist','playlist-menu','card-menu','submit-add','submit-pl','submit-rename','confirm-delete-pl','do-move','move','edit','del',
   'new-list','manage-lists','submit-newlist','add-list','rename-list','submit-rename-list','delete-list','do-move-list','do-move-list-new',
-  'backup','admin-panel','admin-add-video','admin-playlists','adm-pl-rename','adm-pl-clear','adm-pl-delete','adm-pl-add'
+  'comment-pin'
 ]);
 document.addEventListener('click', e=>{
   const el = e.target.closest('[data-act]');
@@ -2338,23 +2329,10 @@ document.addEventListener('click', e=>{
   if(act === 'comment-submit'){ submitComment(); return; }
   if(act === 'comment-cancel'){ const ta = $('#cmInput'); if(ta){ ta.value=''; ta.focus(); } return; }
   if(act === 'comment-delete'){ deleteComment(id, el.dataset.from || null); return; }
-  if(act === 'comment-rename'){
-    const c = comments.find(x=>x.id===id);
-    if(!c){ toast('댓글을 찾을 수 없습니다','warn'); return; }
-    openRenameAuthorModal({ authorId:c.authorId, author:c.author, isAdmin:!!c.isAdmin }, el.dataset.from || null);
-    return;
-  }
+  if(act === 'comment-edit'){ openEditCommentModal(id, el.dataset.from || null); return; }
+  if(act === 'submit-edit-comment'){ submitEditComment(); return; }
+  if(act === 'comment-pin'){ togglePinComment(id); return; }
   if(act === 'submit-rename-author'){ submitRenameAuthor(); return; }
-
-  /* admin mode */
-  if(act === 'admin-panel'){ if(isAdmin()) openAdminPanel(); return; }
-  if(act === 'admin-exit'){ if(isAdmin()) setAdminMode(false); return; }
-  if(act === 'admin-add-video'){ closeModal(); openAdd(); return; }
-  if(act === 'admin-playlists'){ openAdminPlaylists(); return; }
-  if(act === 'adm-pl-rename'){ renamePlaylist(el.dataset.name); return; }
-  if(act === 'adm-pl-clear'){ clearPlaylist(el.dataset.name); openAdminPlaylists(); return; }
-  if(act === 'adm-pl-delete'){ deletePlaylist(el.dataset.name); return; }
-  if(act === 'adm-pl-add'){ addAdminPlaylist(); return; }
 
   // card menu should not open the card
   if(act === 'card-menu'){
@@ -2404,7 +2382,6 @@ document.addEventListener('click', e=>{
   if(act === 'drawer'){ document.body.classList.toggle('drawer'); return; }
   if(act === 'close-drawer'){ document.body.classList.remove('drawer'); return; }
   if(act === 'theme'){ applyTheme(theme==='dark'?'light':'dark'); return; }
-  if(act === 'backup'){ backupMenu(el); return; }
   if(act === 'open-add'){ openAdd(); return; }
   if(act === 'close-modal'){ closeModal(); return; }
   if(act === 'submit-add'){ saveVideoForm(el); return; }
@@ -2420,7 +2397,8 @@ document.addEventListener('click', e=>{
   if(act === 'like'){ toggleLike(id); return; }
   if(act === 'share'){
     const v = findVideo(id); if(!v) return;
-    shareViaLink([v], v.category? [v.category] : P(), '공유 링크를 복사했습니다');
+    if(cloud.enabled && !shared) shareViaLink([v], P(), '이 영상 주소를 복사했습니다 — 접속하는 모든 사람과 실시간 공유됩니다', '#/watch/' + encodeURIComponent(v.id));
+    else shareViaLink([v], v.category? [v.category] : P(), '공유 링크를 복사했습니다');
     return;
   }
   if(act === 'share-list'){ shareViaLink(V(), P()); return; }
@@ -2518,22 +2496,25 @@ document.addEventListener('keydown', e=>{
   }
 });
 
-/* 문일 로고 1초 안에 5회 이상 연타 → 관리자 모드 + 관리자 패널 */
+/* 문일 로고 1초 안에 5회 연타 → 일반 모드 ↔ 관리자 모드 토글 (한 번 누르면 홈으로) */
 (function(){
   const brand = document.querySelector('.brand');
   if(!brand) return;
-  let clicks = [];
+  let clicks = [], navTimer = null;
   brand.addEventListener('click', e=>{
+    e.preventDefault();
     const now = performance.now();
     clicks.push(now);
     clicks = clicks.filter(t=> now - t <= 1000);
+    if(navTimer){ clearTimeout(navTimer); navTimer = null; }
     if(clicks.length >= 5){
       clicks = [];
-      e.preventDefault();
-      setAdminMode(true, true);
+      setAdminMode(!adminMode);
       return;
     }
-    if(clicks.length >= 2) e.preventDefault();   // 연타 중에는 홈으로 이동하지 않음
+    if(clicks.length === 1){
+      navTimer = setTimeout(()=>{ navTimer = null; clicks = []; nav('#/'); }, 280);
+    }
   });
 })();
 
@@ -2621,18 +2602,37 @@ function activateShared(sh){
   shared = sh;
   try{ sessionStorage.setItem(SKEY, JSON.stringify(sh)); }catch(e){}
 }
+function shareLabel(){ return cloud.enabled ? '사이트 주소 복사' : '공유 링크 복사'; }
+function applyShareLabels(){
+  const b = document.getElementById('shareListBtn');
+  if(!b) return;
+  const s = b.querySelector('span');
+  if(s) s.textContent = shareLabel();
+  b.setAttribute('aria-label', shareLabel());
+  b.title = cloud.enabled ? '사이트 주소 복사 — 접속하는 모든 사람과 실시간 공유됩니다' : '공유 링크 복사';
+}
 function sharedBannerHTML(){
   if(!shared) return '';
   return `<div class="share-banner" id="shareBanner">
     <div class="sb-ico">${I.link}</div>
-    <div class="sb-txt"><b>공유된 영상 목록</b>친구가 보낸 링크의 영상 ${shared.videos.length}개를 보고 있어요. 내 목록은 그대로 유지됩니다.</div>
+    <div class="sb-txt"><b>공유된 영상 목록</b>친구가 보낸 링크의 영상 ${shared.videos.length}개를 보고 있어요. 내 목록은 그대로 유지됩니다.${cloud.enabled ? ' 지금은 모든 사람이 같은 실시간 공유 사이트를 함께 쓰고 있어요.' : ''}</div>
     <div class="sb-btns">
-      <button class="btn primary sm" data-act="import-shared">${I.download}내 목록으로 가져오기</button>
-      <button class="btn ghost sm" data-act="exit-shared">내 목록 보기</button>
+      ${cloud.enabled ? `<button class="btn primary sm" data-act="exit-shared">${I.external}실시간 공유 사이트 보기</button>` : ''}
+      <button class="btn ${cloud.enabled?'ghost':'primary'} sm" data-act="import-shared">${I.download}내 목록으로 가져오기</button>
+      ${cloud.enabled ? '' : `<button class="btn ghost sm" data-act="exit-shared">내 목록 보기</button>`}
     </div>
   </div>`;
 }
-async function shareViaLink(vids, pls, msg){
+async function shareViaLink(vids, pls, msg, liveHash){
+  if(cloud.enabled && !shared){
+    /* 실시간 공유 사이트: 스냅샷 #share= 링크 대신 라이브 사이트 주소(또는 영상 주소)를 복사 */
+    const url = location.origin + location.pathname + (liveHash || '');
+    let ok = false;
+    try{ await copy(url); ok = true; }catch(e){ ok = false; }
+    if(ok) toast(msg || '사이트 주소를 복사했습니다 — 접속하는 모든 사람과 실시간 공유됩니다');
+    else showShareModal(url, null, true);
+    return;
+  }
   try{
     const token = await encodeShare(makeSharePayload(vids, pls));
     const url = location.origin + location.pathname + '#share=' + token;
@@ -2644,13 +2644,13 @@ async function shareViaLink(vids, pls, msg){
     toast('공유 링크를 만들지 못했습니다','warn');
   }
 }
-function showShareModal(url, n){
+function showShareModal(url, n, live){
   openModal(`
-    <div class="modal-hd"><h2>공유 링크</h2>
+    <div class="modal-hd"><h2>${live ? '사이트 주소' : '공유 링크'}</h2>
       <button class="icon-btn" data-act="close-modal" aria-label="닫기">${I.close}</button></div>
     <div class="modal-bd">
-      <p class="hint" style="margin:0 0 12px">아래 링크를 복사해서 친구에게 보내면, 친구 화면에 이 영상 ${n}개가 그대로 열립니다.</p>
-      <label class="field"><span>공유 링크 <em>영상 ${n}개</em></span>
+      <p class="hint" style="margin:0 0 12px">${live ? '아래 주소를 복사해서 보내면, 접속하는 모든 사람이 같은 영상 목록을 실시간으로 함께 봅니다.' : `아래 링크를 복사해서 친구에게 보내면, 친구 화면에 이 영상 ${n}개가 그대로 열립니다.`}</p>
+      <label class="field"><span>${live ? '사이트 주소' : `공유 링크 <em>영상 ${n}개</em>`}</span>
         <textarea class="inp" id="share-url" readonly rows="4" style="word-break:break-all;font-size:12.5px">${esc(url)}</textarea></label>
     </div>
     <div class="modal-ft">
@@ -2770,7 +2770,7 @@ const CLOUD_CFG = (function(){
 const cloud = {
   url: CLOUD_CFG.url, key: CLOUD_CFG.key,
   active: false, fp: '', timer: null, pending: 0, pulling: false, chain: null,
-  hasViewCount: false, commentsTable: null, commentsCheckedAt: 0,
+  hasViewCount: false, commentsTable: null, commentsCheckedAt: 0, hasPinCol: null,
   get enabled(){ return !!(this.url && this.key); }
 };
 function cloudHeaders(extra){
@@ -2961,9 +2961,17 @@ async function cloudPull(){
     preserveLocalViews(data);
     videos = data.videos; playlists = data.playlists; lists = data.lists || {};
     lsSet(KEY.videos, videos); lsSet(KEY.playlists, playlists); lsSet(KEY.lists, lists);
-    if(location.hash.startsWith('#/watch/')){
+      if(location.hash.startsWith('#/watch/')){
       const wid = decodeURIComponent(location.hash.split('/')[2] || '');
-      if(wid && findVideo(wid)) return;   // 보던 영상이 그대로면 재생을 끊지 않음
+      if(wid && findVideo(wid)){
+        refreshWatchLive(wid);   // 보던 영상이 그대로면 재생을 끊지 않고 조회수·제목·다음 영상만 갱신
+        return;
+      }
+      if(wid){
+        toast('보고 있던 영상이 삭제되어 목록으로 이동합니다','warn');
+        nav('#/');
+        return;
+      }
     }
     render();
   }catch(e){ /* 네트워크 오류는 다음 주기에 다시 시도 */ }
@@ -2971,10 +2979,11 @@ async function cloudPull(){
 }
 function cloudStartPolling(){
   if(cloud.timer) clearInterval(cloud.timer);
-  cloud.timer = setInterval(()=>{ if(!document.hidden) cloudPull(); }, 8000);
-  window.addEventListener('focus', ()=>{ cloudPull(); });
+  /* 실시간 공유: 2.5초마다(그리고 창으로 돌아올 때) 공유 DB를 다시 읽어 모든 접속자의 화면을 자동 갱신 */
+  cloud.timer = setInterval(()=>{ if(!document.hidden) cloudPull(); }, 2500);
+  window.addEventListener('focus', ()=>{ cloudPull(); if(cmVideoId) loadComments(cmVideoId); });
   window.addEventListener('online', ()=>{ cloudPull(); });
-  document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) cloudPull(); });
+  document.addEventListener('visibilitychange', ()=>{ if(!document.hidden){ cloudPull(); if(cmVideoId) loadComments(cmVideoId); } });
 }
 async function cloudSeed(vids, pls){
   await cloudUpsertPlaylistsBody(pls);
@@ -3003,6 +3012,7 @@ async function cloudInit(){
     lsSet(KEY.videos, videos); lsSet(KEY.playlists, playlists); lsSet(KEY.lists, lists);
     render();
     cloudStartPolling();
+    applyShareLabels();
     return true;
   }catch(e){
     cloud.active = false;
@@ -3018,6 +3028,7 @@ function cloudRefreshAfterShared(){
 
 /* ---------- init ---------- */
 applyTheme(theme);
+applyShareLabels();
 $('#qClear').classList.toggle('show', !!query);
 window.addEventListener('hashchange', ()=>{
   if(location.hash.startsWith('#share=')) handleShareFromHash();
@@ -3055,7 +3066,7 @@ window.MOONIL = {
   get guestNick(){ return guestNick; },
   get guestId(){ return guestId; },
   get comments(){ return comments; },
-  get cloud(){ return { enabled: cloud.enabled, active: cloud.active, hasViewCount: cloud.hasViewCount, commentsTable: cloud.commentsTable }; },
+  get cloud(){ return { enabled: cloud.enabled, active: cloud.active, hasViewCount: cloud.hasViewCount, commentsTable: cloud.commentsTable, hasPinCol: cloud.hasPinCol }; },
   storageKeys: KEY
 };
 window.MyTube = window.MOONIL; // 이전 이름 호환
