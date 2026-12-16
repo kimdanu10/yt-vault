@@ -1996,7 +1996,7 @@ function addAdminPlaylist(){
 }
 
 /* ---------- comments ---------- */
-let cmTimer = null, cmVideoId = null, cmFp = '', cmListHtml = '', cmSeq = 0;
+let cmTimer = null, cmVideoId = null, cmFp = '', cmListHtml = '', cmSeq = 0, cmHold = 0;
 function commentsFor(videoId){
   return comments.filter(c=> c.videoId === videoId).sort((a,b)=> new Date(a.createdAt) - new Date(b.createdAt));
 }
@@ -2086,7 +2086,7 @@ async function loadComments(videoId){
   try{
     rows = await rest('moonil_comments?video_id=eq.' + encodeURIComponent(videoId) + '&select=*&order=created_at.asc,id.asc&limit=500');
   }catch(e){ updateCommentsUI(videoId); return; }
-  if(cmVideoId !== videoId || seq !== cmSeq) return;   // 다른 영상으로 이동했거나 그사이 댓글 변경이 있었다
+  if(cmVideoId !== videoId || seq !== cmSeq || cmHold > 0) return;   // 다른 영상으로 이동·이름 변경 중·그사이 댓글 변경
   const server = (Array.isArray(rows) ? rows : []).map(commentRowToObj).filter(c=>c.id);
   const pending = comments.filter(c=> c.videoId === videoId && c._pending);
   if(pending.length){
@@ -2216,6 +2216,7 @@ async function applyAuthorRename(target, rawName){
     return c.isAdmin !== true && person;
   };
   let changed = 0;
+  cmSeq++; cmHold++;
   comments.forEach(c=>{ if(match(c) && c.author !== newName){ c.author = newName; changed++; } });
   const isSelf = !target.isAdmin && target.authorId === guestId;
   if(isSelf){ guestNick = newName; lsSet(KEY.guestNick, guestNick); }
@@ -2223,22 +2224,27 @@ async function applyAuthorRename(target, rawName){
   updateCommentsUI();
   if($('#admComments')) updateAdminPanelComments();
   toast('이름을 바꿨습니다' + (changed > 1 ? ` · 댓글 ${changed}개 일괄 반영` : ''));
-  if(cloud.enabled && !shared){
-    const ok = cloud.commentsTable === true || await detectCommentsTable();
-    if(ok){
-      try{
-        const adm = target.isAdmin ? 'is_admin=is.true' : 'is_admin=is.false';
-        const patch = (q)=> rest('moonil_comments?' + q + '&' + adm, { method:'PATCH', headers:{'Prefer':'return=minimal'}, body:{ author: newName } });
-        const jobs = [];
-        if(target.authorId){
-          jobs.push(patch('author_id=eq.' + encodeURIComponent(target.authorId)));
-          if(!target.isAdmin) jobs.push(patch('author_id=eq.&author=eq.' + encodeURIComponent(target.author)));
-        } else {
-          jobs.push(patch('author_id=eq.&author=eq.' + encodeURIComponent(target.author)));
-        }
-        await Promise.all(jobs);
-      }catch(e){ toast('공유 DB에 이름 변경을 반영하지 못했습니다','warn'); }
+  try{
+    if(cloud.enabled && !shared){
+      const ok = cloud.commentsTable === true || await detectCommentsTable();
+      if(ok){
+        try{
+          const adm = target.isAdmin ? 'is_admin=is.true' : 'is_admin=is.false';
+          const patch = (q)=> rest('moonil_comments?' + q + '&' + adm, { method:'PATCH', headers:{'Prefer':'return:minimal'}, body:{ author: newName } });
+          const jobs = [];
+          if(target.authorId){
+            jobs.push(patch('author_id=eq.' + encodeURIComponent(target.authorId)));
+            if(!target.isAdmin) jobs.push(patch('author_id=eq.&author=eq.' + encodeURIComponent(target.author)));
+          } else {
+            jobs.push(patch('author_id=eq.&author=eq.' + encodeURIComponent(target.author)));
+          }
+          await Promise.all(jobs);
+        }catch(e){ toast('공유 DB에 이름 변경을 반영하지 못했습니다','warn'); }
+      }
     }
+  } finally {
+    cmSeq++;
+    cmHold = Math.max(0, cmHold - 1);
   }
   return true;
 }
