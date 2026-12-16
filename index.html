@@ -135,9 +135,10 @@ html[data-theme="light"] .brand-logo{box-shadow:0 0 0 1px rgba(0,0,0,.12)}
 .nav-item .cnt{font-size:12px;color:var(--text-2);flex:0 0 auto}
 .nav-item .pl-dot{width:24px;height:24px;border-radius:6px;display:grid;place-items:center;flex:0 0 auto}
 .nav-item .pl-dot svg{width:16px;height:16px;color:var(--text-2)}
-.nav-item .row-more{display:none;width:24px;height:24px;border-radius:50%;place-items:center;color:var(--text-2)}
-.nav-item:hover .row-more{display:grid}
-.nav-item .row-more:hover{background:var(--active)}
+.nav-item .row-more{display:grid;width:24px;height:24px;border-radius:50%;place-items:center;color:var(--text-2);opacity:.85;transition:opacity .12s,background .12s;flex:0 0 auto}
+.nav-item .row-more svg{width:18px;height:18px}
+.nav-item:hover .row-more{opacity:1}
+.nav-item .row-more:hover{background:var(--active);opacity:1}
 .side-foot{padding:16px 12px;font-size:12px;color:var(--text-3);line-height:1.7}
 .side-foot b{color:var(--text-2);font-weight:500}
 
@@ -183,6 +184,12 @@ body.drawer .scrim{opacity:1;pointer-events:auto}
 html[data-theme="light"] .chip.lv2.on{color:#fff}
 .chip.lv2.add-chip{background:transparent;border-style:dashed;color:var(--text-2)}
 .chip.lv2.manage-chip{border-style:solid;color:var(--text-2)}
+.subbar-left{display:flex;align-items:center;gap:6px;flex:0 0 auto;position:sticky;left:0;z-index:2;background:var(--bg);padding-right:2px}
+.chip.chip-split{padding:0;gap:0;overflow:hidden}
+.chip-split .chip-main{display:flex;align-items:center;gap:6px;height:100%;padding:0 4px 0 11px;color:inherit;font:inherit;letter-spacing:inherit;background:none;white-space:nowrap}
+.chip-split .chip-more{display:grid;place-items:center;width:24px;height:100%;color:inherit;opacity:.85;background:none;margin-left:1px;transition:opacity .12s}
+.chip-split .chip-more:hover{opacity:1;background:rgba(127,127,127,.28)}
+.chip-split .chip-more svg{width:15px;height:15px}
 .card-list{display:inline-flex;align-items:center;gap:3px;color:var(--blue);font-weight:600}
 html[data-theme="light"] .card-list{color:#1c62b9}
 .card-list svg{width:12px;height:12px}
@@ -246,11 +253,11 @@ html[data-theme="light"] .thumb .ph{background:linear-gradient(135deg,#eceef4,#d
 }
 .card-cat svg{width:12px;height:12px;opacity:.8}
 .card-more{
-  position:absolute;right:-8px;top:8px;width:32px;height:32px;opacity:0;transition:opacity .12s;
+  position:absolute;right:-8px;top:8px;width:32px;height:32px;opacity:.85;transition:opacity .12s;color:var(--text-2);
 }
-.card:hover .card-more,.card-more.open{opacity:1}
+.card:hover .card-more,.card-more:hover,.card-more.open{opacity:1}
 .card-more svg{width:20px;height:20px}
-@media (hover:none){ .card-more{opacity:1} }
+@media (hover:none){ .card-more{opacity:.85} }
 
 /* ============ section header ============ */
 .sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:6px 0 18px;flex-wrap:wrap}
@@ -602,6 +609,19 @@ html[data-theme="light"] .cm-pin-badge{color:#1c62b9;background:rgba(28,98,185,.
 .cm-act:hover{background:var(--hover);color:var(--text)}
 .cm-act.danger:hover{color:#ff5a70;background:rgba(255,0,51,.12)}
 
+/* ============ playlists view (#/playlists) ============ */
+.plv-list{display:flex;flex-direction:column;gap:8px;max-width:720px}
+.plv-row{display:flex;align-items:center;gap:6px;background:var(--bg-2);border:1px solid var(--border);border-radius:12px;padding:6px 8px 6px 6px}
+html[data-theme="dark"] .plv-row{background:#161616}
+.plv-main{display:flex;align-items:center;gap:12px;flex:1 1 auto;min-width:0;padding:8px 6px;border-radius:10px;text-align:left}
+.plv-main:hover{background:var(--hover)}
+.plv-main .pl-dot{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;flex:0 0 auto}
+.plv-main .pl-dot svg{width:19px;height:19px;color:#fff}
+.plv-txt{display:flex;flex-direction:column;min-width:0}
+.plv-txt b{font-size:14.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plv-txt span{font-size:12px;color:var(--text-2);margin-top:2px}
+.plv-row .plv-more{flex:0 0 auto}
+
 /* ============ admin panel ============ */
 .adm-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:4px 0 14px}
 .adm-stat{background:var(--bg-2);border:1px solid var(--border);border-radius:12px;padding:12px 10px;text-align:center;min-width:0}
@@ -694,7 +714,7 @@ html[data-theme="dark"] .adm-pl-row{background:#161616}
       <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-8-4.7-8-10.3A4.7 4.7 0 0 1 12 7a4.7 4.7 0 0 1 8 3.7C20 16.3 12 21 12 21z"/></svg>
       <span>즐겨찾기</span>
     </button>
-    <button data-act="drawer">
+    <button data-act="nav" data-nav="playlists">
       <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 5h16v2.2H4zm0 5.9h16v2.2H4zM4 16.8h16V19H4z"/></svg>
       <span>재생목록</span>
     </button>
@@ -960,14 +980,15 @@ function showPop(anchor, items, opts){
     closePop();
     item && item.run && item.run();
   });
-  openPop = pop; popAnchor = anchor;
+  openPop = pop; popAnchor = anchor; popOpenedAt = performance.now();
   if(anchor.classList.contains('card-more')) anchor.classList.add('open');
 }
 document.addEventListener('click', e=>{
   if(openPop && !openPop.contains(e.target) && !(popAnchor && popAnchor.contains(e.target))) closePop();
 }, true);
 window.addEventListener('resize', closePop);
-document.addEventListener('scroll', closePop, true);
+let popOpenedAt = 0;
+document.addEventListener('scroll', ()=>{ if(openPop && performance.now() - popOpenedAt > 300) closePop(); }, true);
 
 /* ---------- theme ---------- */
 function applyTheme(t){
@@ -1093,11 +1114,18 @@ function renderHome(){
   const subLists = inPlaylist ? listsOf(activeChip) : [];
   const curList = inPlaylist && subLists.includes(activeList) ? activeList : '전체';
   const subbar = inPlaylist ? `<div class="subbar" id="subbar" aria-label="${esc(activeChip)} 리스트">
-      <span class="subbar-label">리스트</span>
-      <button class="chip lv2 ${curList==='전체'?'on':''}" data-act="list-chip" data-list="전체">전체</button>
-      ${subLists.map(n=>`<button class="chip lv2 ${curList===n?'on':''}" data-act="list-chip" data-list="${esc(n)}">${esc(n)}<span class="cnt">${listCount(activeChip,n)}</span></button>`).join('')}
-      ${canEdit ? `<button class="chip lv2 add-chip" data-act="new-list">${I.plus}리스트 추가</button>
-      <button class="chip lv2 manage-chip" data-act="manage-lists" title="리스트 관리">${I.edit}관리</button>` : ''}
+      <div class="subbar-left">
+        <span class="subbar-label">리스트</span>
+        ${canEdit ? `<button class="chip lv2 add-chip" data-act="new-list" type="button">${I.plus}추가</button>
+        <button class="chip lv2 manage-chip" data-act="manage-lists" title="리스트 관리" type="button">${I.edit}관리</button>` : ''}
+      </div>
+      <button class="chip lv2 ${curList==='전체'?'on':''}" data-act="list-chip" data-list="전체" type="button">전체</button>
+      ${subLists.map(n=> canEdit
+        ? `<span class="chip lv2 chip-split ${curList===n?'on':''}">
+             <button class="chip-main" data-act="list-chip" data-list="${esc(n)}" type="button">${esc(n)}<span class="cnt">${listCount(activeChip,n)}</span></button>
+             <button class="chip-more" data-act="list-menu" data-list="${esc(n)}" aria-label="${esc(n)} 리스트 메뉴" title="리스트 이름 변경·삭제" type="button">${I.more}</button>
+           </span>`
+        : `<button class="chip lv2 ${curList===n?'on':''}" data-act="list-chip" data-list="${esc(n)}" type="button">${esc(n)}<span class="cnt">${listCount(activeChip,n)}</span></button>`).join('')}
     </div>` : '';
   let head;
   if(query.trim()){
@@ -1129,8 +1157,16 @@ function renderHome(){
         : emptyHTML('아직 저장한 영상이 없어요', '유튜브 링크를 붙여넣으면 썸네일이 자동으로 들어옵니다.', canEdit ? '첫 영상 추가' : '', 'open-add')));
 
   return `<div class="chips" id="chips">
-      ${chips.map(c=>`<button class="chip ${activeChip===c?'on':''}" data-act="chip" data-chip="${esc(c)}">${esc(c)}</button>`).join('')}
-      ${canEdit ? `<button class="chip add-chip" data-act="new-playlist">${I.plus}재생목록</button>` : ''}
+      ${chips.map(c=>{
+        if(canEdit && PP.includes(c) && c !== '전체'){
+          return `<span class="chip chip-split ${activeChip===c?'on':''}">
+            <button class="chip-main" data-act="chip" data-chip="${esc(c)}" type="button">${esc(c)}</button>
+            <button class="chip-more" data-act="playlist-menu" data-name="${esc(c)}" aria-label="${esc(c)} 재생목록 관리" title="이름 변경 · 비우기 · 삭제" type="button">${I.more}</button>
+          </span>`;
+        }
+        return `<button class="chip ${activeChip===c?'on':''}" data-act="chip" data-chip="${esc(c)}" type="button">${esc(c)}</button>`;
+      }).join('')}
+      ${canEdit ? `<button class="chip add-chip" data-act="new-playlist" type="button">${I.plus}재생목록</button>` : ''}
     </div>
     ${subbar}
     ${head}
@@ -1241,6 +1277,31 @@ function renderWatch(v){
   </div>`;
 }
 
+/* ---------- playlists view (#/playlists) ---------- */
+function renderPlaylistsView(){
+  const VV = V(), PP = P();
+  const canEdit = adminMode && !shared;
+  const uncat = VV.filter(v=>!v.category).length;
+  const rows = PP.map(p=>{
+    const cnt = VV.filter(v=>v.category===p).length;
+    const subs = listsOf(p);
+    return `<div class="plv-row" data-pl="${esc(p)}">
+      <button class="plv-main" data-act="playlist" data-name="${esc(p)}" type="button">
+        <span class="pl-dot" style="background:hsl(${hue(p)} 45% 32%)">${I.folder}</span>
+        <span class="plv-txt"><b>${esc(p)}</b><span>${cnt}개 영상${subs.length? ` · 리스트 ${subs.length}개`:''}</span></span>
+      </button>
+      ${canEdit ? `<button class="icon-btn plv-more" data-act="playlist-menu" data-name="${esc(p)}" aria-label="${esc(p)} 재생목록 관리" title="이름 변경 · 비우기 · 삭제" type="button">${I.more}</button>` : ''}
+    </div>`;
+  }).join('');
+  return `<div class="chips" style="visibility:hidden;height:0;padding:0"></div>
+    <div class="sec-head"><div><h1>${I.folder} 재생목록</h1>
+      <div class="sub">재생목록 ${PP.length}개 · 영상 ${VV.length}개${uncat? ` (미분류 ${uncat}개)`:''}</div></div>
+      ${canEdit ? `<div class="tools"><button class="btn ghost sm" data-act="new-playlist" type="button">${I.plus}새 재생목록</button></div>` : ''}</div>
+    ${canEdit ? `<p class="hint" style="margin:-8px 0 12px">각 재생목록의 ⋮ 를 눌러 이름 변경 · 비우기 · 삭제를 할 수 있습니다.</p>` : ''}
+    ${PP.length ? `<div class="plv-list" id="plvList">${rows}</div>`
+      : emptyHTML('재생목록이 없어요', canEdit ? '‘새 재생목록’으로 첫 재생목록을 만들어 보세요.' : '아직 재생목록이 없습니다.', canEdit ? '새 재생목록' : '', 'new-playlist')}`;
+}
+
 /* ---------- liked / history ---------- */
 function renderLiked(){
   const list = videos.filter(v=>liked.includes(v.id)).sort((a,b)=>new Date(b.addedAt)-new Date(a.addedAt));
@@ -1269,6 +1330,7 @@ function parseHash(){
   const p = raw.split('/');
   if(p[0]==='watch' && p[1]) return { view:'watch', id:p[1] };
   if(p[0]==='liked') return { view:'liked' };
+  if(p[0]==='playlists') return { view:'playlists' };
   if(p[0]==='history') return { view:'history' };
   if(p[0]==='p' && p[1]) return { view:'home', playlist:p[1] };
   return { view:'home' };
@@ -1292,6 +1354,8 @@ function render(){
     const v = findVideo(r.id);
     $('#main').innerHTML = banner + `<div class="chips" style="visibility:hidden;height:0;padding:0"></div>` + renderWatch(v);
     if(v && !shared) startCommentSync(r.id);
+  } else if(r.view === 'playlists'){
+    $('#main').innerHTML = banner + renderPlaylistsView();
   } else if(r.view === 'liked'){
     $('#main').innerHTML = banner + renderLiked();
   } else if(r.view === 'history'){
@@ -1676,12 +1740,18 @@ function deletePlaylist(name){
 }
 function confirmDeletePlaylist(name){
   if(!guardAdmin()) return;
+  markGone(cloud.gonePl, name);
   playlists = playlists.filter(p=>p!==name);
   videos.forEach(v=>{ if(v.category===name){ v.category=''; v.listName=''; } });
   if(lists[name]){ delete lists[name]; lsSet(KEY.lists, lists); }
   lsSet(KEY.playlists, playlists); lsSet(KEY.videos, videos);
   if(activeChip===name){ activeChip='전체'; activeList='전체'; }
-  closeModal(); nav('#/'); render(); toast('재생목록을 삭제했습니다');
+  closeModal();
+  if(!location.hash.startsWith('#/playlists') && location.hash !== '#/' && location.hash !== ''){
+    window.history.replaceState(null, '', location.pathname + location.search + '#/');
+  }
+  render();
+  toast('재생목록을 삭제했습니다');
   cloudPush('재생목록 삭제', async ()=>{
     await Promise.all([
       rest('moonil_playlists?name=eq.' + encodeURIComponent(name), { method:'DELETE' }),
@@ -1792,6 +1862,13 @@ function openRenameList(pl, old, fromMgr){
     <div class="modal-ft"><button class="btn ghost" data-act="close-modal">취소</button>
       <button class="btn primary" data-act="submit-rename-list" data-pl="${esc(pl)}" data-list="${esc(old)}">저장</button></div>`, 'narrow');
   setTimeout(()=>{ const el = $('#list-name'); if(el){ el.focus(); el.select(); el.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); submitRenameList(pl, old); } }); } }, 50);
+}
+function openListChipMenu(pl, name, anchor){
+  if(!guardAdmin()) return;
+  showPop(anchor, [
+    { label:'이름 변경', icon:I.edit, run:()=>openRenameList(pl, name, false) },
+    { label:'삭제', icon:I.trash, danger:true, run:()=>deleteList(pl, name, false) }
+  ], {head:name, align:'left'});
 }
 function submitRenameList(pl, old){
   if(!guardAdmin()) return;
@@ -1942,25 +2019,33 @@ function isOwnComment(c){
   return false;
 }
 function canManageComment(c){ return isAdmin() || isOwnComment(c); }
+function commentAvatarName(c){
+  const a = String(c.author || '').trim();
+  if(a) return a;
+  return c.isAdmin ? '관리자' : '이름 없음';
+}
 function commentItemHTML(c){
   const admin = isAdmin();
   const own = isOwnComment(c);
-  const canEdit = admin || own;      // 본인 댓글 · 관리자(다른 기기 댓글 포함) 내용 수정
-  const canDel = admin || own;       // 본인 댓글 · 관리자(다른 기기 댓글 포함) 삭제
-  const initial = (String(c.author||'?').trim()[0] || '?');
+  const canEditContent = own;                 // 내용 수정: 본인만
+  const canNick = admin || own;               // 닉네임 수정: 본인 또는 관리자(일괄 변경)
+  const canDel = admin || own;                // 삭제: 본인 또는 관리자
+  const disp = commentAvatarName(c);
+  const initial = (String(disp).trim()[0] || '?');
   return `<div class="cm-item${c.isPinned ? ' pinned' : ''}" data-cid="${esc(c.id)}">
-    <div class="avatar cm-ava" style="--h:${hue(c.author)}">${esc(initial)}</div>
+    <div class="avatar cm-ava" style="--h:${hue(disp)}">${esc(initial)}</div>
     <div class="cm-item-body">
       <div class="cm-meta">
         ${c.isPinned ? '<span class="cm-pin-badge">📌 고정됨</span>' : ''}
         ${c.isAdmin ? '<span class="cm-admin-badge">관리자</span>' : ''}
-        <span class="cm-author">${esc(c.author || '이름 없음')}</span>
+        <span class="cm-author">${esc(disp)}</span>
         <span class="cm-time">${esc(fmtDate(c.createdAt))}</span>
       </div>
       <div class="cm-text">${esc(c.content)}</div>
-      ${(canEdit || canDel || admin) ? `<div class="cm-acts">
-        ${canEdit ? `<button class="cm-act" data-act="comment-edit" data-id="${esc(c.id)}" type="button">수정</button>` : ''}
+      ${(canEditContent || canDel || admin) ? `<div class="cm-acts">
+        ${canEditContent ? `<button class="cm-act" data-act="comment-edit" data-id="${esc(c.id)}" type="button">수정</button>` : ''}
         ${admin ? `<button class="cm-act" data-act="comment-pin" data-id="${esc(c.id)}" type="button">${c.isPinned ? '고정 해제' : '고정'}</button>` : ''}
+        ${canNick ? `<button class="cm-act" data-act="comment-rename" data-id="${esc(c.id)}" type="button">닉네임 수정</button>` : ''}
         ${canDel ? `<button class="cm-act danger" data-act="comment-delete" data-id="${esc(c.id)}" type="button">삭제</button>` : ''}
       </div>` : ''}
     </div>
@@ -1973,11 +2058,11 @@ function updateCommentsUI(videoId){
   const cnt = $('#cmCount'); if(cnt) cnt.textContent = `댓글 ${list.length}개`;
   const me = $('#cmMe');
   if(me){
-    if(isAdmin()) me.innerHTML = `<span class="cm-admin-badge">관리자</span>`;
+    if(isAdmin()) me.innerHTML = `<span class="cm-admin-badge">관리자</span><span class="cm-me-nick">${esc(guestNick)}</span>`;
     else me.innerHTML = `<span class="cm-me-nick">${esc(guestNick)}</span>`;
   }
   const ava = $('#cmMeAva');
-  if(ava){ const nm = isAdmin() ? '관리자' : guestNick; ava.style.setProperty('--h', String(hue(nm))); ava.textContent = nm.trim()[0] || '?'; }
+  if(ava){ const nm = guestNick || '?'; ava.style.setProperty('--h', String(hue(nm))); ava.textContent = nm.trim()[0] || '?'; }
   const notice = $('#cmNotice');
   if(notice){
     let msg = '';
@@ -2074,7 +2159,7 @@ async function submitComment(){
   const admin = isAdmin();
   const c = {
     id: 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2,8),
-    videoId, author: admin ? '관리자' : guestNick, authorId: guestId,
+    videoId, author: guestNick, authorId: guestId,
     isAdmin: admin, isPinned: false, content: text, createdAt: new Date().toISOString(), _pending: false
   };
   cmSeq++; cmHold++;
@@ -2125,12 +2210,12 @@ async function deleteComment(id, from){
 let editCtx = null;
 function openEditCommentModal(id, from){
   const c = comments.find(x=>x.id===id); if(!c) return;
-  if(!(isAdmin() || isOwnComment(c))){ toast('본인 댓글 또는 관리자만 수정할 수 있습니다','warn'); return; }
+  if(!isOwnComment(c)){ toast('댓글 내용은 본인만 수정할 수 있습니다','warn'); return; }
   editCtx = { id, from: from || null };
   openModal(`
     <div class="modal-hd"><h2>댓글 수정</h2><button class="icon-btn" data-act="close-modal" aria-label="닫기">${I.close}</button></div>
     <div class="modal-bd">
-      <p class="hint" style="margin:0 0 12px">${c.isAdmin ? '<span class="cm-admin-badge">관리자</span> ' : ''}<b>${esc(c.author || '이름 없음')}</b> · ${esc(fmtDate(c.createdAt))}</p>
+      <p class="hint" style="margin:0 0 12px">${c.isAdmin ? '<span class="cm-admin-badge">관리자</span> ' : ''}<b>${esc(commentAvatarName(c))}</b> · ${esc(fmtDate(c.createdAt))}</p>
       <label class="field"><span>댓글 내용 <em>최대 1000자 · Ctrl+Enter로 저장</em></span>
         <textarea class="inp" id="ce-content" rows="4" maxlength="1000">${esc(c.content)}</textarea></label>
     </div>
@@ -2153,7 +2238,7 @@ async function submitEditComment(){
 }
 async function applyCommentEdit(id, text){
   const c = comments.find(x=>x.id===id); if(!c) return false;
-  if(!(isAdmin() || isOwnComment(c))){ toast('본인 댓글 또는 관리자만 수정할 수 있습니다','warn'); return false; }
+  if(!isOwnComment(c)){ toast('댓글 내용은 본인만 수정할 수 있습니다','warn'); return false; }
   cmSeq++; cmHold++;
   c.content = text;
   lsSet(KEY.comments, comments);
@@ -2216,8 +2301,8 @@ async function togglePinComment(id){
 }
 function canRenameAuthor(target){
   if(isAdmin()) return true;
-  if(target.authorId && target.authorId === guestId) return true;
-  if(!target.authorId && !target.isAdmin && target.author === guestNick) return true;
+  if(target.authorId && target.authorId === guestId) return !false;
+  if(!target.authorId && target.author === guestNick) return true;
   return false;
 }
 let renameCtx = null;
@@ -2225,7 +2310,7 @@ function openRenameAuthorModal(target, from){
   if(!canRenameAuthor(target)){ toast('본인 또는 관리자만 이름을 바꿀 수 있습니다','warn'); return; }
   const self = !target.isAdmin && target.authorId === guestId;
   renameCtx = { target, from: from || null };
-  const title = self ? '내 닉네임 변경' : (target.isAdmin ? '관리자 댓글 이름 수정' : '댓글 작성자 이름 수정');
+  const title = self ? '내 닉네임 변경' : '댓글 작성자 닉네임 수정';
   const old = target.isAdmin ? (target.author || '관리자') : (self ? guestNick : target.author);
   openModal(`
     <div class="modal-hd"><h2>${esc(title)}</h2><button class="icon-btn" data-act="close-modal" aria-label="닫기">${I.close}</button></div>
@@ -2301,14 +2386,22 @@ function deleteVideo(id){
   const v = findVideo(id); if(!v) return;
   if(!confirm(`‘${v.title}’을(를) 삭제할까요?\n되돌릴 수 없습니다.`)) return;
   if(v.ytId && !dismissed.includes(v.ytId)){ dismissed.push(v.ytId); lsSet(KEY.dismissed, dismissed); }
+  markGone(cloud.goneVid, id);
   videos = videos.filter(x=>x.id!==id);
   liked = liked.filter(x=>x!==id);
   history = history.filter(x=>x.id!==id);
+  if(comments.some(c=>c.videoId===id)){ comments = comments.filter(c=>c.videoId!==id); lsSet(KEY.comments, comments); }
   lsSet(KEY.videos, videos); lsSet(KEY.liked, liked); lsSet(KEY.history, history);
   closeModal();
   if(location.hash.startsWith('#/watch/'+id)) nav('#/'); else render();
   toast('삭제했습니다');
-  cloudPush('영상 삭제', ()=>cloudDeleteVideo(id));
+  cloudPush('영상 삭제', async ()=>{
+    await cloudDeleteVideo(id);
+    if(cloud.enabled && !shared){
+      const ok = cloud.commentsTable === true || await detectCommentsTable();
+      if(ok){ try{ await rest('moonil_comments?video_id=eq.' + encodeURIComponent(id), { method:'DELETE' }); }catch(e){} }
+    }
+  });
 }
 
 /* ---------- global click ---------- */
@@ -2330,6 +2423,12 @@ document.addEventListener('click', e=>{
   if(act === 'comment-cancel'){ const ta = $('#cmInput'); if(ta){ ta.value=''; ta.focus(); } return; }
   if(act === 'comment-delete'){ deleteComment(id, el.dataset.from || null); return; }
   if(act === 'comment-edit'){ openEditCommentModal(id, el.dataset.from || null); return; }
+  if(act === 'comment-rename'){
+    const c = comments.find(x=>x.id===id);
+    if(!c){ toast('댓글을 찾을 수 없습니다','warn'); return; }
+    openRenameAuthorModal({ authorId:c.authorId, author:c.author, isAdmin:!!c.isAdmin }, el.dataset.from || null);
+    return;
+  }
   if(act === 'submit-edit-comment'){ submitEditComment(); return; }
   if(act === 'comment-pin'){ togglePinComment(id); return; }
   if(act === 'submit-rename-author'){ submitRenameAuthor(); return; }
@@ -2358,7 +2457,7 @@ document.addEventListener('click', e=>{
   if(act === 'open'){ openVideo(id); return; }
   if(act === 'nav'){ 
     const n = el.dataset.nav;
-    nav(n==='home'? '#/' : (n==='liked'? '#/liked' : n==='history'? '#/history' : '#/'));
+    nav(n==='home'? '#/' : (n==='liked'? '#/liked' : n==='history'? '#/history' : n==='playlists'? '#/playlists' : '#/'));
     return;
   }
   if(act === 'nav-home'){ nav('#/'); return; }
@@ -2370,6 +2469,7 @@ document.addEventListener('click', e=>{
     render(); return;
   }
   if(act === 'list-chip'){ activeList = el.dataset.list || '전체'; render(); return; }
+  if(act === 'list-menu'){ e.stopPropagation(); openListChipMenu(activeChip, el.dataset.list, el); return; }
   if(act === 'new-list'){ openNewList(activeChip); return; }
   if(act === 'manage-lists'){ openListManager(activeChip); return; }
   if(act === 'submit-newlist'){ submitNewList(el.dataset.pl); return; }
@@ -2770,7 +2870,8 @@ const CLOUD_CFG = (function(){
 const cloud = {
   url: CLOUD_CFG.url, key: CLOUD_CFG.key,
   active: false, fp: '', timer: null, pending: 0, pulling: false, chain: null,
-  hasViewCount: false, commentsTable: null, commentsCheckedAt: 0, hasPinCol: null,
+  hasViewCount: false, commentsTable: null, commentsCheckedAt: 0, hasPinCol: null, mutSeq: 0,
+  gonePl: {}, goneVid: {},
   get enabled(){ return !!(this.url && this.key); }
 };
 function cloudHeaders(extra){
@@ -2932,7 +3033,7 @@ async function cloudReplaceAll(){
 }
 function cloudPush(label, fn){
   if(!cloud.active) return Promise.resolve(false);
-  cloud.pending++;
+  cloud.pending++; cloud.mutSeq++;
   cloud.chain = (cloud.chain || Promise.resolve()).then(async ()=>{
     let ok = false;
     try{
@@ -2949,12 +3050,28 @@ function cloudPush(label, fn){
   });
   return cloud.chain;
 }
+function markGone(map, key){
+  const now = Date.now();
+  Object.keys(map).forEach(k=>{ if(now - map[k] > 15000) delete map[k]; });
+  if(key) map[key] = now;
+}
+function dropGone(data){
+  let changed = false;
+  data.playlists = (data.playlists || []).filter(p=>{ if(cloud.gonePl[p]){ return false; } return true; });
+  data.videos = (data.videos || []).filter(v=>{ if(cloud.goneVid[v.id]){ changed = true; return false; } return true; });
+  return changed;
+}
 async function cloudPull(){
   if(!cloud.active || cloud.pending > 0 || cloud.pulling) return;
   cloud.pulling = true;
+  const seq = cloud.mutSeq;
   try{
     const data = await cloudFetchAll();
-    if(cloud.pending > 0) return;
+    if(cloud.pending > 0 || seq !== cloud.mutSeq) return;   // 읽는 사이에 내 변경이 있었으면 이 응답은 버린다
+    /* 방금 이 기기에서 지운 재생목록·영상이 서버 응답에 아직 남아 있으면 되살리지 않고 다시 지운다 */
+    const ghostPls = (data.playlists || []).filter(p=>cloud.gonePl[p]);
+    if(ghostPls.length) ghostPls.forEach(p=>{ rest('moonil_playlists?name=eq.' + encodeURIComponent(p), { method:'DELETE' }).catch(()=>{}); });
+    dropGone(data);
     const fp = cloudFingerprint(data);
     if(fp === cloud.fp) return;
     cloud.fp = fp;
