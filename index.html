@@ -2131,6 +2131,8 @@ async function loadComments(videoId){
   const others = comments.filter(c=> c.videoId !== videoId);
   comments = [...others, ...merged];
   lsSet(KEY.comments, comments.slice(0, 2000));
+  const nickChanged = syncGuestNickFromComments(server.concat(keepPending));   // 다른 기기·관리자가 바꾼 내 닉네임 반영
+  if(nickChanged) cmFp = '';
   if(sig !== cmFp){ cmFp = sig; updateCommentsUI(videoId); }
 }
 function startCommentSync(videoId){
@@ -2145,6 +2147,16 @@ function startCommentSync(videoId){
       if(cmVideoId === videoId && currentWatchId() === videoId) loadComments(videoId);
     }, 2500);
   }
+}
+function syncGuestNickFromComments(serverList){
+  const mine = (serverList || []).filter(c=> !c.isAdmin && c.authorId && c.authorId === guestId && c.author);
+  if(!mine.length) return false;
+  const latest = mine.reduce((a,b)=> new Date(b.createdAt) > new Date(a.createdAt) ? b : a);
+  const nm = String(latest.author || '').trim();
+  if(!nm || nm === guestNick) return false;
+  guestNick = nm;
+  lsSet(KEY.guestNick, guestNick);
+  return true;
 }
 function stopCommentSync(){
   if(cmTimer){ clearInterval(cmTimer); cmTimer = null; }
@@ -2396,11 +2408,12 @@ function deleteVideo(id){
   if(location.hash.startsWith('#/watch/'+id)) nav('#/'); else render();
   toast('삭제했습니다');
   cloudPush('영상 삭제', async ()=>{
-    await cloudDeleteVideo(id);
+    /* 영상과 그 영상의 댓글을 동시에 지운다 (한 요청이 느려도 서로 기다리지 않음) */
+    const jobs = [cloudDeleteVideo(id)];
     if(cloud.enabled && !shared){
-      const ok = cloud.commentsTable === true || await detectCommentsTable();
-      if(ok){ try{ await rest('moonil_comments?video_id=eq.' + encodeURIComponent(id), { method:'DELETE' }); }catch(e){} }
+      jobs.push(rest('moonil_comments?video_id=eq.' + encodeURIComponent(id), { method:'DELETE' }).catch(()=>null));
     }
+    await Promise.all(jobs);
   });
 }
 
