@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f0f0f">
-<title>MyTube — 영상 보관함</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23ff0033'/%3E%3Cpath d='M13 10.5l9 5.5-9 5.5z' fill='%23fff'/%3E%3C/svg%3E">
+<title>MOONIL</title>
+<link rel="icon" type="image/jpeg" href="logo.jpg">
+<link rel="apple-touch-icon" href="logo.jpg">
 <style>
 /* ============ tokens ============ */
 :root{
@@ -59,14 +60,14 @@ svg{display:block}
 .icon-btn:hover{background:var(--hover)}
 .icon-btn:active{background:var(--active)}
 .icon-btn svg{width:24px;height:24px}
-.brand{display:flex;align-items:center;gap:6px;padding:0 8px 0 2px;flex:0 0 auto}
-.brand-mark{width:34px;height:24px;flex:0 0 auto}
-.brand-name{font-size:20px;font-weight:700;letter-spacing:-.4px;white-space:nowrap}
-.brand-name sup{font-size:9px;color:var(--text-2);font-weight:500;letter-spacing:0;margin-left:2px;vertical-align:super}
-.brand-badge{
-  font-size:10px;font-weight:600;letter-spacing:.4px;color:var(--text-2);
-  border:1px solid var(--border); border-radius:5px; padding:2px 5px; margin-left:4px;
+.brand{display:flex;align-items:center;gap:8px;padding:0 8px 0 2px;flex:0 0 auto;min-width:0}
+.brand-logo{
+  width:32px;height:32px;flex:0 0 auto;border-radius:50%;
+  background:#fff;padding:2px;object-fit:cover;
+  box-shadow:0 0 0 1px rgba(255,255,255,.16);
 }
+html[data-theme="light"] .brand-logo{box-shadow:0 0 0 1px rgba(0,0,0,.12)}
+.brand-name{font-size:20px;font-weight:800;letter-spacing:.6px;white-space:nowrap}
 .searchbar{
   flex:1 1 auto; display:flex; justify-content:center; min-width:0; padding:0 24px;
 }
@@ -167,6 +168,33 @@ body.drawer .scrim{opacity:1;pointer-events:auto}
 .chip.add-chip{background:transparent;border:1px dashed var(--border);color:var(--text-2)}
 .chip.add-chip:hover{background:var(--hover);color:var(--text)}
 .chip svg{width:16px;height:16px}
+.chip .cnt{font-size:11px;opacity:.65;margin-left:2px;font-weight:500}
+
+/* ============ playlist sub lists (2단계) ============ */
+.subbar{
+  display:flex;align-items:center;gap:8px;overflow-x:auto;padding:0 0 14px;margin-top:-6px;
+  scrollbar-width:none;
+}
+.subbar::-webkit-scrollbar{display:none}
+.subbar .subbar-label{flex:0 0 auto;font-size:12px;font-weight:700;color:var(--text-2);letter-spacing:.2px;padding-right:2px}
+.chip.lv2{height:29px;padding:0 11px;border-radius:8px;font-size:12.5px;background:transparent;border:1px solid var(--border);color:var(--text-2)}
+.chip.lv2:hover{background:var(--hover);color:var(--text);border-color:var(--text-3)}
+.chip.lv2.on{background:var(--blue);border-color:var(--blue);color:#0f0f0f;font-weight:700}
+html[data-theme="light"] .chip.lv2.on{color:#fff}
+.chip.lv2.add-chip{background:transparent;border-style:dashed;color:var(--text-2)}
+.chip.lv2.manage-chip{border-style:solid;color:var(--text-2)}
+.card-list{display:inline-flex;align-items:center;gap:3px;color:var(--blue);font-weight:600}
+html[data-theme="light"] .card-list{color:#1c62b9}
+.card-list svg{width:12px;height:12px}
+.sec-head h1 .h1-sub{font-size:15px;font-weight:600;color:var(--text-2);letter-spacing:0}
+.lm-row{display:flex;align-items:center;gap:6px;padding:8px 8px 8px 12px;border-radius:10px;background:var(--bg-2);margin-bottom:6px}
+.lm-row .nm{flex:1 1 auto;min-width:0;font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lm-row .cnt{flex:0 0 auto;font-size:12px;color:var(--text-2);margin-right:2px}
+.lm-row .icon-btn{width:32px;height:32px}
+.lm-row .icon-btn svg{width:17px;height:17px}
+.lm-add{display:flex;gap:8px;margin-top:10px}
+.lm-add .inp{flex:1 1 auto;min-width:0}
+.lm-add .btn{flex:0 0 auto;height:40px;border-radius:10px}
 
 /* ============ grid ============ */
 .grid{
@@ -461,7 +489,6 @@ html[data-theme="dark"] .prev{background:#161616}
   .main{margin-left:0;padding:calc(var(--hdr) + 8px) 16px 88px}
   .searchbar{padding:0 8px}
   .brand-name{font-size:18px}
-  .brand-badge{display:none}
   .btn-add span{display:none}
   .btn-add{width:40px;height:40px;padding:0;justify-content:center;border-radius:50%}
   .btn-share span{display:none}
@@ -511,10 +538,9 @@ html[data-theme="dark"] .prev{background:#161616}
   <button class="icon-btn" data-act="drawer" aria-label="메뉴">
     <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z"/></svg>
   </button>
-  <a class="brand" href="#/" data-act="home-link" aria-label="MyTube 홈">
-    <svg class="brand-mark" viewBox="0 0 34 24"><rect width="34" height="24" rx="6" fill="#ff0033"/><path d="M13.6 6.6l9.2 5.4-9.2 5.4z" fill="#fff"/></svg>
-    <span class="brand-name">MyTube</span>
-    <span class="brand-badge">VAULT</span>
+  <a class="brand" href="#/" data-act="home-link" aria-label="MOONIL 홈">
+    <img class="brand-logo" src="logo.jpg" alt="문일고등학교 교표" width="32" height="32">
+    <span class="brand-name">MOONIL</span>
   </a>
 
   <div class="searchbar">
@@ -584,15 +610,32 @@ html[data-theme="dark"] .prev{background:#161616}
 
 <script>
 /* =========================================================
-   MyTube — 유튜브 스타일 개인 영상 보관함 (단일 HTML)
-   저장: localStorage
+   MOONIL — 문일고 유튜브 영상 보관함 (단일 HTML)
+   저장: 공유 DB(Supabase) → 없으면 videos.json + localStorage
    ========================================================= */
 (function(){
 'use strict';
 
+/* =========================================================
+   MOONIL 공유 DB 설정 (Supabase)
+   ---------------------------------------------------------
+   아래 두 값을 채우면 모든 기기·모든 사람이 같은 영상 목록과
+   재생목록을 실시간으로 함께 조회/추가/수정/삭제합니다.
+   (Supabase REST API — /rest/v1/moonil_videos, /rest/v1/moonil_playlists)
+
+   · 비워 두면 지금처럼 videos.json + localStorage + #share= 로만 동작합니다.
+   · 준비 방법
+     1) https://supabase.com 에서 프로젝트를 하나 만든다.
+     2) SQL Editor 에서 supabase_schema.sql 내용을 한 번 실행한다.
+     3) Project Settings → API 의 Project URL 과 anon public key 를 복사해 넣는다.
+   ========================================================= */
+const SUPABASE_URL = "";       // 예: "https://abcdefghijklm.supabase.co"
+const SUPABASE_ANON_KEY = "";  // 예: "eyJhbGciOiJIUzI1NiIsInR5cCI6..."
+
 const KEY = {
   videos:'yt_vault_videos_v1',
   playlists:'yt_vault_playlists_v1',
+  lists:'yt_vault_lists_v1',
   theme:'yt_vault_theme_v1',
   liked:'yt_vault_liked_v1',
   history:'yt_vault_history_v1',
@@ -657,6 +700,19 @@ if(!Array.isArray(videos)){
 }
 let playlists = lsGet(KEY.playlists, null);
 if(!Array.isArray(playlists) || !playlists.length) playlists = DEFAULT_PLAYLISTS.slice();
+/* 재생목록별 세부 리스트: { '공부': ['1단원', '시험 범위'], ... } — 선택 사항 */
+function normLists(o){
+  const out = {};
+  if(!o || typeof o !== 'object' || Array.isArray(o)) return out;
+  Object.keys(o).forEach(k=>{
+    const arr = Array.isArray(o[k]) ? o[k].map(x=>String(x==null?'':x).trim()).filter(Boolean) : [];
+    const uniq = []; arr.forEach(x=>{ if(!uniq.includes(x)) uniq.push(x); });
+    if(uniq.length) out[String(k)] = uniq;
+  });
+  return out;
+}
+let lists = normLists(lsGet(KEY.lists, {}));
+videos.forEach(v=>{ if(typeof v.listName !== 'string') v.listName = ''; });
 let liked = lsGet(KEY.liked, []);
 if(!Array.isArray(liked)) liked = [];
 let history = lsGet(KEY.history, []);
@@ -677,11 +733,15 @@ if(!lsGet(KEY.migrated, false)){
 let shared = null;
 function V(){ return shared ? shared.videos : videos; }
 function P(){ return shared ? shared.playlists : playlists; }
+function L(){ return shared ? (shared.lists || {}) : lists; }
+function listsOf(pl){ const l = L()[pl]; return Array.isArray(l) ? l : []; }
+function listCount(pl, name){ return V().filter(v=> v.category===pl && (v.listName||'')===name).length; }
 function allTags(){ const t = new Set(); V().forEach(v=>{ if(v.category) t.add(v.category); }); return [...t]; }
 
 /* ---------- view state ---------- */
 let query = '';
 let activeChip = '전체';
+let activeList = '전체';   // 선택한 재생목록 안에서 고른 세부 리스트 ('전체' = 모든 리스트)
 
 /* ---------- utils ---------- */
 function hue(str){
@@ -826,7 +886,9 @@ function renderSide(){
     <div class="side-foot">
       ${shared
         ? `<b>${VV.length}개 영상</b> 공유 링크로 받은 목록<br>내 목록은 그대로 유지됩니다.`
-        : `<b>${VV.length}개 영상</b> 저장됨 · ${PP.length}개 재생목록<br>이 브라우저에만 저장됩니다. 기기 이동은 <b>백업 → JSON 내보내기</b>.`}
+        : cloud.active
+          ? `<b>${VV.length}개 영상</b> 저장됨 · ${PP.length}개 재생목록<br>모든 기기와 실시간 공유 중입니다.`
+          : `<b>${VV.length}개 영상</b> 저장됨 · ${PP.length}개 재생목록<br>이 브라우저에만 저장됩니다. 기기 이동은 <b>백업 → JSON 내보내기</b>.`}
     </div>`;
 }
 
@@ -841,7 +903,7 @@ function cardHTML(v){
         <h3 class="card-title">${esc(v.title)}</h3>
         <div class="card-sub">${esc(ch)}</div>
         <div class="card-sub">
-          ${v.category? `<span class="card-cat">${I.folder}${esc(v.category)}</span><span class="sep">·</span>`:''}
+          ${v.category? `<span class="card-cat">${I.folder}${esc(v.category)}</span>${v.listName? `<span class="sep">›</span><span class="card-list">${esc(v.listName)}</span>`:''}<span class="sep">·</span>`:''}
           <span>${esc(fmtDate(v.addedAt))}</span>
         </div>
       </div>
@@ -868,9 +930,12 @@ function emptyHTML(title, body, btn, act){
 function filtered(){
   let list = V().slice();
   if(activeChip && activeChip !== '전체') list = list.filter(v=>v.category===activeChip);
+  if(activeChip && activeChip !== '전체' && activeList && activeList !== '전체'){
+    list = list.filter(v=> (v.listName||'') === activeList);
+  }
   if(query.trim()){
     const q = query.trim().toLowerCase();
-    list = list.filter(v => [v.title, v.channel, v.category, v.memo, v.ytId].filter(Boolean).join(' ').toLowerCase().includes(q));
+    list = list.filter(v => [v.title, v.channel, v.category, v.memo, v.ytId, v.listName].filter(Boolean).join(' ').toLowerCase().includes(q));
   }
   return list.sort((a,b)=> new Date(b.addedAt) - new Date(a.addedAt));
 }
@@ -881,14 +946,24 @@ function renderHome(){
   const chips = ['전체', ...PP, ...allTags().filter(t=>!PP.includes(t))];
   const shareBtn = `<button class="btn ghost sm share-sm" data-act="share-list">${I.link}공유 링크 복사</button>`;
   const addBtn = shared? '' : `<button class="btn ghost sm" data-act="open-add">${I.plus}영상 추가</button>`;
+  const inPlaylist = !!(activeChip && activeChip !== '전체');
+  const subLists = inPlaylist ? listsOf(activeChip) : [];
+  const curList = inPlaylist && subLists.includes(activeList) ? activeList : '전체';
+  const subbar = inPlaylist ? `<div class="subbar" id="subbar" aria-label="${esc(activeChip)} 리스트">
+      <span class="subbar-label">리스트</span>
+      <button class="chip lv2 ${curList==='전체'?'on':''}" data-act="list-chip" data-list="전체">전체</button>
+      ${subLists.map(n=>`<button class="chip lv2 ${curList===n?'on':''}" data-act="list-chip" data-list="${esc(n)}">${esc(n)}<span class="cnt">${listCount(activeChip,n)}</span></button>`).join('')}
+      ${shared? '' : `<button class="chip lv2 add-chip" data-act="new-list">${I.plus}리스트 추가</button>
+      <button class="chip lv2 manage-chip" data-act="manage-lists" title="리스트 관리">${I.edit}관리</button>`}
+    </div>` : '';
   let head;
   if(query.trim()){
     head = `<div class="sec-head"><div><h1>‘${esc(query.trim())}’ 검색 결과</h1>
       <div class="sub">${list.length}개의 영상을 찾았습니다</div></div>
       <div class="tools"><button class="btn ghost sm" data-act="clear-q">${I.close}검색 지우기</button></div></div>`;
-  } else if(activeChip !== '전체'){
-    head = `<div class="sec-head"><div><h1>${esc(activeChip)}</h1>
-      <div class="sub">${list.length}개의 영상 · ${esc(activeChip)} 재생목록</div></div>
+  } else if(inPlaylist){
+    head = `<div class="sec-head"><div><h1>${esc(activeChip)}${curList!=='전체'? ` <span class="h1-sub">› ${esc(curList)}</span>`:''}</h1>
+      <div class="sub">${list.length}개의 영상 · ${esc(activeChip)}${curList!=='전체'? ' › '+esc(curList):''} 재생목록</div></div>
       <div class="tools">${shareBtn}${addBtn}</div></div>`;
   } else if(shared){
     head = `<div class="sec-head"><div><h1>공유된 영상</h1>
@@ -904,12 +979,15 @@ function renderHome(){
     ? emptyHTML('검색 결과가 없습니다', '다른 제목·채널·태그로 다시 검색해 보세요.', shared? '' : '영상 추가', 'open-add')
     : (shared
       ? emptyHTML('공유된 영상이 없어요', '공유 링크에 영상이 담겨 있지 않습니다.')
-      : emptyHTML('아직 저장한 영상이 없어요', '유튜브 링크를 붙여넣으면 썸네일이 자동으로 들어옵니다.', '첫 영상 추가', 'open-add'));
+      : (inPlaylist && curList !== '전체'
+        ? emptyHTML('이 리스트에 영상이 없어요', '카드 ⋮ → 리스트 지정으로 영상을 넣거나, ‘관리’에서 리스트를 정리해 보세요.', '영상 추가', 'open-add')
+        : emptyHTML('아직 저장한 영상이 없어요', '유튜브 링크를 붙여넣으면 썸네일이 자동으로 들어옵니다.', '첫 영상 추가', 'open-add')));
 
   return `<div class="chips" id="chips">
       ${chips.map(c=>`<button class="chip ${activeChip===c?'on':''}" data-act="chip" data-chip="${esc(c)}">${esc(c)}</button>`).join('')}
       ${shared? '' : `<button class="chip add-chip" data-act="new-playlist">${I.plus}재생목록</button>`}
     </div>
+    ${subbar}
     ${head}
     ${list.length? `<div class="grid">${list.map(cardHTML).join('')}</div>` : empty}`;
 }
@@ -935,7 +1013,7 @@ function renderWatch(v){
       <div class="w-row">
         <div class="w-chan">
           <div class="avatar" style="--h:${hue(ch)}">${esc((ch[0]||'?').toUpperCase())}</div>
-          <div><div class="nm">${esc(ch)}</div><div class="sb">${v.category? esc(v.category)+' · ':''}${esc(fmtDate(v.addedAt))} 저장</div></div>
+          <div><div class="nm">${esc(ch)}</div><div class="sb">${v.category? esc(v.category)+(v.listName? ' › '+esc(v.listName):'')+' · ':''}${esc(fmtDate(v.addedAt))} 저장</div></div>
         </div>
         <div class="w-actions">
           ${shared ? `
@@ -950,7 +1028,7 @@ function renderWatch(v){
         </div>
       </div>
       <div class="w-desc ${v.memo?'':'open'}" data-act="desc-toggle">
-        <div class="dt">저장일 ${esc(new Date(v.addedAt).toLocaleDateString('ko-KR'))} <span>${esc(v.category||'미분류')} · ${esc(ch)}</span></div>
+        <div class="dt">저장일 ${esc(new Date(v.addedAt).toLocaleDateString('ko-KR'))} <span>${esc(v.category||'미분류')}${v.listName? ' › '+esc(v.listName):''} · ${esc(ch)}</span></div>
         <div class="body">${v.memo? esc(v.memo) : '메모가 없습니다. ‘수정’에서 설명이나 메모를 남겨 보세요.'}</div>
         ${v.memo && v.memo.length>80 ? '<span class="more">더보기</span>':''}
       </div>
@@ -1012,8 +1090,9 @@ function render(){
   const banner = sharedBannerHTML();
 
   if(r.view === 'home'){
-    if(r.playlist && r.playlist !== activeChip){ activeChip = r.playlist; }
+    if(r.playlist && r.playlist !== activeChip){ activeChip = r.playlist; activeList = '전체'; }
     if(!r.playlist) activeChip = activeChip || '전체';
+    if(activeList !== '전체' && !listsOf(activeChip).includes(activeList)) activeList = '전체';
     $('#main').innerHTML = banner + renderHome();
   } else if(r.view === 'watch'){
     const v = findVideo(r.id);
@@ -1031,8 +1110,8 @@ function render(){
   // scroll reset on view change
   if(lastHash !== location.hash){ window.scrollTo({top:0}); lastHash = location.hash; }
   if(r.view === 'watch'){
-    document.title = (V().find(v=>v.id===r.id)?.title || '영상') + ' — MyTube';
-  } else document.title = 'MyTube — 영상 보관함';
+    document.title = (V().find(v=>v.id===r.id)?.title || '영상') + ' — MOONIL';
+  } else document.title = 'MOONIL';
 }
 
 /* ---------- actions ---------- */
@@ -1111,6 +1190,12 @@ function openAdd(prefill){
           <select class="inp" id="f-cat">${playlistOptions(v? v.category : activeChip)}</select>
         </label>
       </div>
+      <label class="field" id="flistWrap"><span>리스트 <em>선택 · 재생목록 안의 세부 목록</em></span>
+        <select class="inp" id="f-list"></select>
+      </label>
+      <label class="field" id="newlistWrap" style="display:none"><span>새 리스트 이름</span>
+        <input class="inp" id="f-newlist" placeholder="예: 1단원, 시험 범위, 복습">
+      </label>
       <label class="field" id="newcatWrap" style="display:none"><span>새 재생목록 이름</span>
         <input class="inp" id="f-newcat" placeholder="예: 운동, 여행, 코딩">
       </label>
@@ -1127,7 +1212,36 @@ function openAdd(prefill){
 
   const urlEl = $('#f-url'), titleEl = $('#f-title'), chEl = $('#f-channel'), catEl = $('#f-cat'),
         newEl = $('#f-newcat'), memoEl = $('#f-memo'), prev = $('#prev'), submit = host.querySelector('[data-act=submit-add]');
+  const listEl = $('#f-list'), newListEl = $('#f-newlist'), listWrap = $('#flistWrap'), newListWrap = $('#newlistWrap');
   let parsed = null, meta = null, fetching = false;
+
+  function fillListOptions(sel){
+    if(!listEl || !listWrap) return;
+    const c = catEl ? catEl.value : '';
+    if(!c || c === '__new' || c === '__none'){
+      listWrap.style.display = 'none';
+      listEl.innerHTML = '<option value="">리스트 없음</option>';
+      if(newListWrap) newListWrap.style.display = 'none';
+      return;
+    }
+    listWrap.style.display = 'block';
+    const ls = listsOf(c);
+    const want = (sel !== undefined) ? sel : (listEl.value === '__newlist' || ls.includes(listEl.value) ? listEl.value : '');
+    listEl.innerHTML = '<option value="">리스트 없음</option>'
+      + ls.map(n=>`<option value="${esc(n)}" ${n===want?'selected':''}>${esc(n)}</option>`).join('')
+      + `<option value="__newlist" ${want==='__newlist'?'selected':''}>＋ 새 리스트 만들기</option>`;
+    if(newListWrap) newListWrap.style.display = listEl.value === '__newlist' ? 'block' : 'none';
+  }
+  if(listEl && catEl){
+    const initList = editing
+      ? ((v && v.category === catEl.value && v.listName) ? v.listName : '')
+      : (listsOf(catEl.value).includes(activeList) ? activeList : '');
+    fillListOptions(initList);
+    listEl.addEventListener('change', ()=>{
+      if(listEl.value === '__newlist'){ if(newListWrap) newListWrap.style.display = 'block'; if(newListEl) newListEl.focus(); }
+      else if(newListWrap) newListWrap.style.display = 'none';
+    });
+  }
 
   function setPrev(){
     if(!prev) return;
@@ -1198,6 +1312,7 @@ function openAdd(prefill){
     const w = $('#newcatWrap');
     if(catEl.value === '__new'){ w.style.display='block'; newEl.focus(); }
     else w.style.display='none';
+    fillListOptions('');
   });
 
   $('[data-act=submit-add]').addEventListener('click', ()=>{ /* delegated too; keep for enter key */ });
@@ -1210,23 +1325,43 @@ function saveVideoForm(btn){
   const catEl = $('#f-cat');
   const newEl = $('#f-newcat');
   const memoEl = $('#f-memo');
+  const listEl = $('#f-list');
+  const newListEl = $('#f-newlist');
 
+  let plAdded = false, listsChanged = false;
   let cat = catEl ? catEl.value : '';
   if(cat === '__none') cat = '';
   if(cat === '__new'){
     const name = (newEl && newEl.value || '').trim();
     if(!name){ toast('새 재생목록 이름을 입력해 주세요','warn'); newEl && newEl.focus(); return; }
-    if(!playlists.includes(name)){ playlists.push(name); lsSet(KEY.playlists, playlists); }
+    if(!playlists.includes(name)){ playlists.push(name); lsSet(KEY.playlists, playlists); plAdded = true; }
     cat = name;
   }
+
+  let listName = listEl ? listEl.value : '';
+  if(listName === '__newlist'){
+    const ln = (newListEl && newListEl.value || '').trim();
+    if(!ln){ toast('새 리스트 이름을 입력해 주세요','warn'); newListEl && newListEl.focus(); return; }
+    if(!cat){ toast('먼저 재생목록을 골라 주세요','warn'); return; }
+    if(!lists[cat]) lists[cat] = [];
+    if(!lists[cat].includes(ln)){ lists[cat].push(ln); lsSet(KEY.lists, lists); listsChanged = true; }
+    listName = ln;
+  }
+  if(!cat) listName = '';
+  if(listName && !listsOf(cat).includes(listName)) listName = '';
 
   if(editing){
     const v = findVideo(editing); if(!v) return;
     const t = (titleEl.value||'').trim();
     if(!t){ toast('제목을 입력해 주세요','warn'); titleEl.focus(); return; }
-    v.title = t; v.channel = (chEl.value||'').trim(); v.category = cat; v.memo = (memoEl.value||'').trim();
+    v.title = t; v.channel = (chEl.value||'').trim(); v.category = cat; v.memo = (memoEl.value||'').trim(); v.listName = listName;
     lsSet(KEY.videos, videos);
     closeModal(); render(); toast('수정했습니다');
+    cloudPush('영상 수정', async ()=>{
+      await cloudPatchVideo(v.id, cloudVideoToRow(v));
+      if(plAdded) await cloudSyncPlaylists();
+      if(listsChanged) await cloudSyncLists();
+    });
     return;
   }
 
@@ -1239,11 +1374,16 @@ function saveVideoForm(btn){
   }
   const v = {
     id: uid(), ytId: p.id, type: p.type, title: t,
-    channel: (chEl.value||'').trim(), category: cat,
+    channel: (chEl.value||'').trim(), category: cat, listName,
     memo: (memoEl.value||'').trim(), addedAt: new Date().toISOString()
   };
   videos.unshift(v); lsSet(KEY.videos, videos);
   closeModal(); render(); toast('영상을 저장했습니다');
+  cloudPush('영상 추가', async ()=>{
+    await cloudUpsertVideo(v);
+    if(plAdded) await cloudSyncPlaylists();
+    if(listsChanged) await cloudSyncLists();
+  });
 }
 
 /* ---------- playlist dialogs ---------- */
@@ -1262,6 +1402,7 @@ function submitPlaylist(){
   if(playlists.includes(name)){ toast('같은 이름이 이미 있습니다','warn'); return; }
   playlists.push(name); lsSet(KEY.playlists, playlists);
   closeModal(); render(); toast('재생목록을 만들었습니다');
+  cloudPush('재생목록 만들기', cloudSyncPlaylists);
 }
 function openPlaylistMenu(name, anchor){
   showPop(anchor, [
@@ -1283,23 +1424,46 @@ function submitRename(old){
   const name = $('#pl-name').value.trim();
   if(!name){ toast('이름을 입력해 주세요','warn'); return; }
   if(name!==old && playlists.includes(name)){ toast('같은 이름이 이미 있습니다','warn'); return; }
+  const affected = videos.filter(v=>v.category===old).map(v=>v.id);
   playlists = playlists.map(p=>p===old? name : p);
   videos.forEach(v=>{ if(v.category===old) v.category = name; });
+  if(old !== name && lists[old]){
+    lists[name] = (lists[name] || []).concat(lists[old].filter(x=>!(lists[name]||[]).includes(x)));
+    delete lists[old];
+    lsSet(KEY.lists, lists);
+  }
   lsSet(KEY.playlists, playlists); lsSet(KEY.videos, videos);
+  if(activeChip === old) activeChip = name;
   closeModal(); render(); toast('이름을 바꿨습니다');
+  cloudPush('재생목록 이름 변경', async ()=>{
+    for(const id of affected) await cloudPatchVideo(id, { category: name });
+    await cloudSyncPlaylists();
+    await cloudSyncLists();
+  });
 }
 function clearPlaylist(name){
   if(!confirm(`‘${name}’ 재생목록의 영상을 모두 미분류로 옮길까요? (영상은 삭제되지 않습니다)`)) return;
-  videos.forEach(v=>{ if(v.category===name) v.category=''; });
+  const affected = videos.filter(v=>v.category===name).map(v=>v.id);
+  videos.forEach(v=>{ if(v.category===name){ v.category=''; v.listName=''; } });
   lsSet(KEY.videos, videos); render(); toast('재생목록을 비웠습니다');
+  if(affected.length) cloudPush('재생목록 비우기', async ()=>{
+    for(const id of affected) await cloudPatchVideo(id, { category:'', list_name:'' });
+  });
 }
 function deletePlaylist(name){
   if(!confirm(`‘${name}’ 재생목록을 삭제할까요? 안에 있던 영상은 미분류로 남습니다.`)) return;
+  const affected = videos.filter(v=>v.category===name).map(v=>v.id);
   playlists = playlists.filter(p=>p!==name);
-  videos.forEach(v=>{ if(v.category===name) v.category=''; });
+  videos.forEach(v=>{ if(v.category===name){ v.category=''; v.listName=''; } });
+  if(lists[name]){ delete lists[name]; lsSet(KEY.lists, lists); }
   lsSet(KEY.playlists, playlists); lsSet(KEY.videos, videos);
-  if(activeChip===name) activeChip='전체';
+  if(activeChip===name){ activeChip='전체'; activeList='전체'; }
   nav('#/'); render(); toast('재생목록을 삭제했습니다');
+  cloudPush('재생목록 삭제', async ()=>{
+    for(const id of affected) await cloudPatchVideo(id, { category:'', list_name:'' });
+    await cloudSyncPlaylists();
+    await cloudSyncLists();
+  });
 }
 function openMove(id){
   const v = findVideo(id); if(!v) return;
@@ -1324,8 +1488,161 @@ function openMove(id){
 }
 function doMove(id, name){
   const v = findVideo(id); if(!v) return;
+  const changedCat = v.category !== (name || '');
   v.category = name || '';
+  if(changedCat) v.listName = '';   // 재생목록이 바뀌면 그 재생목록에 없는 리스트는 빠짐
   lsSet(KEY.videos, videos); closeModal(); render(); toast(name? `‘${name}’(으)로 옮겼습니다`:'미분류로 옮겼습니다');
+  cloudPush('재생목록 이동', ()=>cloudPatchVideo(v.id, { category: v.category, list_name: v.listName }));
+}
+
+/* ---------- playlist sub lists (세부 리스트) ---------- */
+let listMgrReturn = null;
+function openNewList(pl){
+  if(!pl) return;
+  openModal(`
+    <div class="modal-hd"><h2>‘${esc(pl)}’ 새 리스트</h2><button class="icon-btn" data-act="close-modal" aria-label="닫기">${I.close}</button></div>
+    <div class="modal-bd"><label class="field"><span>리스트 이름</span><input class="inp" id="list-name" placeholder="예: 1단원, 시험 범위, 복습"></label>
+      <p class="hint">리스트는 선택 사항입니다. 영상을 넣지 않아도 되고, ‘관리’에서 언제든 이름을 바꾸거나 지울 수 있습니다.</p></div>
+    <div class="modal-ft"><button class="btn ghost" data-act="close-modal">취소</button>
+      <button class="btn primary" data-act="submit-newlist" data-pl="${esc(pl)}">만들기</button></div>`, 'narrow');
+  setTimeout(()=>{ const el = $('#list-name'); if(el){ el.focus(); el.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); submitNewList(pl); } }); } }, 50);
+}
+function submitNewList(pl){
+  const el = $('#list-name'); if(!el) return;
+  const name = el.value.trim();
+  if(!name){ toast('리스트 이름을 입력해 주세요','warn'); el.focus(); return; }
+  if(listsOf(pl).includes(name)){ toast('같은 이름의 리스트가 이미 있습니다','warn'); return; }
+  if(!lists[pl]) lists[pl] = [];
+  lists[pl].push(name); lsSet(KEY.lists, lists);
+  closeModal(); render(); toast(`‘${name}’ 리스트를 만들었습니다`);
+  cloudPush('리스트 만들기', cloudSyncLists);
+}
+function openListManager(pl){
+  if(!pl) return;
+  const ls = listsOf(pl);
+  openModal(`
+    <div class="modal-hd"><h2>‘${esc(pl)}’ 리스트 관리</h2><button class="icon-btn" data-act="close-modal" aria-label="닫기">${I.close}</button></div>
+    <div class="modal-bd">
+      <p class="hint" style="margin:0 0 12px">리스트는 ‘${esc(pl)}’ 재생목록 안에서 영상을 다시 나눠 보는 선택 항목입니다. 비워 두어도 영상은 재생목록에 그대로 남습니다.</p>
+      <div id="lmList">
+        ${ls.length ? ls.map(n=>`<div class="lm-row" data-list-row="${esc(n)}">
+            <span class="nm">${esc(n)}</span><span class="cnt">${listCount(pl,n)}개</span>
+            <button class="icon-btn" data-act="rename-list" data-pl="${esc(pl)}" data-list="${esc(n)}" title="이름 변경" aria-label="이름 변경">${I.edit}</button>
+            <button class="icon-btn" data-act="delete-list" data-pl="${esc(pl)}" data-list="${esc(n)}" title="삭제" aria-label="삭제" style="color:#ff5a70">${I.trash}</button>
+          </div>`).join('') : `<p class="hint" style="margin:0 0 12px">아직 만든 리스트가 없습니다. 아래에서 첫 리스트를 추가해 보세요.</p>`}
+      </div>
+      <div class="lm-add">
+        <input class="inp" id="lm-new" placeholder="새 리스트 이름 (예: 1단원, 시험 범위)" autocomplete="off">
+        <button class="btn primary" data-act="add-list" data-pl="${esc(pl)}">${I.plus}추가</button>
+      </div>
+    </div>
+    <div class="modal-ft"><button class="btn ghost" data-act="close-modal">닫기</button></div>`);
+  setTimeout(()=>{ const el = $('#lm-new'); if(el){ el.focus(); el.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); addListFromManager(pl); } }); } }, 50);
+}
+function addListFromManager(pl){
+  const el = $('#lm-new'); if(!el) return;
+  const name = el.value.trim();
+  if(!name){ toast('리스트 이름을 입력해 주세요','warn'); el.focus(); return; }
+  if(listsOf(pl).includes(name)){ toast('같은 이름의 리스트가 이미 있습니다','warn'); return; }
+  if(!lists[pl]) lists[pl] = [];
+  lists[pl].push(name); lsSet(KEY.lists, lists);
+  render(); openListManager(pl); toast(`‘${name}’ 리스트를 추가했습니다`);
+  cloudPush('리스트 추가', cloudSyncLists);
+}
+function openRenameList(pl, old, fromMgr){
+  listMgrReturn = fromMgr ? pl : null;
+  openModal(`
+    <div class="modal-hd"><h2>리스트 이름 변경</h2><button class="icon-btn" data-act="close-modal" aria-label="닫기">${I.close}</button></div>
+    <div class="modal-bd"><p class="hint" style="margin:0 0 12px">‘${esc(pl)}’ › ${esc(old)}</p>
+      <label class="field"><span>새 리스트 이름</span><input class="inp" id="list-name" value="${esc(old)}"></label></div>
+    <div class="modal-ft"><button class="btn ghost" data-act="close-modal">취소</button>
+      <button class="btn primary" data-act="submit-rename-list" data-pl="${esc(pl)}" data-list="${esc(old)}">저장</button></div>`, 'narrow');
+  setTimeout(()=>{ const el = $('#list-name'); if(el){ el.focus(); el.select(); el.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); submitRenameList(pl, old); } }); } }, 50);
+}
+function submitRenameList(pl, old){
+  const el = $('#list-name'); if(!el) return;
+  const name = el.value.trim();
+  if(!name){ toast('이름을 입력해 주세요','warn'); el.focus(); return; }
+  if(name !== old && listsOf(pl).includes(name)){ toast('같은 이름의 리스트가 이미 있습니다','warn'); return; }
+  const affected = videos.filter(v=>v.category===pl && v.listName===old).map(v=>v.id);
+  lists[pl] = (lists[pl] || []).map(x=> x===old ? name : x);
+  videos.forEach(v=>{ if(v.category===pl && v.listName===old) v.listName = name; });
+  lsSet(KEY.lists, lists); lsSet(KEY.videos, videos);
+  if(activeList===old) activeList = name;
+  const back = listMgrReturn; listMgrReturn = null;
+  render();
+  if(back){ openListManager(back); } else closeModal();
+  toast('리스트 이름을 바꿨습니다');
+  cloudPush('리스트 이름 변경', async ()=>{
+    for(const id of affected) await cloudPatchVideo(id, { list_name: name });
+    await cloudSyncLists();
+  });
+}
+function deleteList(pl, name, fromMgr){
+  if(!confirm(`‘${pl}’ › ‘${name}’ 리스트를 삭제할까요?\n이 리스트에 있던 영상은 재생목록에 그대로 남습니다.`)) return;
+  const affected = videos.filter(v=>v.category===pl && v.listName===name).map(v=>v.id);
+  lists[pl] = (lists[pl] || []).filter(x=>x!==name);
+  if(!lists[pl].length) delete lists[pl];
+  videos.forEach(v=>{ if(v.category===pl && v.listName===name) v.listName=''; });
+  lsSet(KEY.lists, lists); lsSet(KEY.videos, videos);
+  if(activeList===name) activeList='전체';
+  render();
+  if(fromMgr) openListManager(pl);
+  toast('리스트를 삭제했습니다');
+  cloudPush('리스트 삭제', async ()=>{
+    for(const id of affected) await cloudPatchVideo(id, { list_name:'' });
+    await cloudSyncLists();
+  });
+}
+function openMoveList(id){
+  const v = findVideo(id); if(!v) return;
+  if(!v.category){ toast('먼저 영상을 재생목록에 넣어 주세요','warn'); return; }
+  const pl = v.category, ls = listsOf(pl);
+  openModal(`
+    <div class="modal-hd"><h2>리스트 지정</h2><button class="icon-btn" data-act="close-modal" aria-label="닫기">${I.close}</button></div>
+    <div class="modal-bd">
+      <p class="hint" style="margin:0 0 12px">‘${esc(v.title)}’<br>재생목록 <b>${esc(pl)}</b> 안에서 보여 줄 리스트를 고릅니다. 리스트는 선택 사항입니다.</p>
+      <div class="hlist" style="gap:2px">
+        <button class="hrow" data-act="do-move-list" data-id="${v.id}" data-list="" style="padding:10px 12px">
+          <span class="pl-dot" style="width:26px;height:26px;border-radius:7px;display:grid;place-items:center;color:var(--text-2)">–</span>
+          <div class="m"><h4 style="font-size:14px">리스트 없음</h4></div>
+          ${!(v.listName) ? I.check : ''}
+        </button>
+        ${ls.map(n=>`<button class="hrow" data-act="do-move-list" data-id="${v.id}" data-list="${esc(n)}" style="padding:10px 12px">
+          <span class="pl-dot" style="background:hsl(${hue(n)} 45% 32%);width:26px;height:26px;border-radius:7px;display:grid;place-items:center">${I.list}</span>
+          <div class="m"><h4 style="font-size:14px">${esc(n)}</h4></div>
+          ${v.listName===n ? I.check : ''}
+        </button>`).join('')}
+      </div>
+      ${shared ? '' : `<div class="lm-add" style="margin-top:12px">
+        <input class="inp" id="ml-new" placeholder="새 리스트 이름" autocomplete="off">
+        <button class="btn primary" data-act="do-move-list-new" data-id="${v.id}">${I.plus}만들어 지정</button>
+      </div>`}
+    </div>
+    <div class="modal-ft"><button class="btn ghost" data-act="close-modal">닫기</button></div>`, 'narrow');
+  setTimeout(()=>{ const el = $('#ml-new'); if(el) el.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); doMoveListNew(v.id); } }); }, 50);
+}
+function doMoveList(id, name){
+  const v = findVideo(id); if(!v) return;
+  v.listName = name || '';
+  lsSet(KEY.videos, videos); closeModal(); render();
+  toast(name? `‘${name}’ 리스트로 옮겼습니다` : '리스트에서 뺐습니다');
+  cloudPush('리스트 이동', ()=>cloudPatchVideo(v.id, { list_name: v.listName }));
+}
+function doMoveListNew(id){
+  const v = findVideo(id); if(!v || !v.category) return;
+  const el = $('#ml-new');
+  const name = (el && el.value || '').trim();
+  if(!name){ toast('새 리스트 이름을 입력해 주세요','warn'); el && el.focus(); return; }
+  let created = false;
+  if(!lists[v.category]) lists[v.category] = [];
+  if(!lists[v.category].includes(name)){ lists[v.category].push(name); lsSet(KEY.lists, lists); created = true; }
+  v.listName = name;
+  lsSet(KEY.videos, videos); closeModal(); render(); toast(`‘${name}’ 리스트에 넣었습니다`);
+  cloudPush('리스트 이동', async ()=>{
+    await cloudPatchVideo(v.id, { list_name: name });
+    if(created) await cloudSyncLists();
+  });
 }
 
 /* ---------- delete ---------- */
@@ -1340,6 +1657,7 @@ function deleteVideo(id){
   closeModal();
   if(location.hash.startsWith('#/watch/'+id)) nav('#/'); else render();
   toast('삭제했습니다');
+  cloudPush('영상 삭제', ()=>cloudDeleteVideo(id));
 }
 
 /* ---------- backup ---------- */
@@ -1358,14 +1676,14 @@ function backupMenu(anchor){
 }
 function exportJSON(){
   const data = {
-    app:'MyTube', version:1, exportedAt:new Date().toISOString(),
-    videos, playlists, liked, history
+    app:'MOONIL', version:1, exportedAt:new Date().toISOString(),
+    videos, playlists, lists, liked, history
   };
   const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
   const a = document.createElement('a');
   const d = new Date();
   a.href = URL.createObjectURL(blob);
-  a.download = `mytube-backup-${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.json`;
+  a.download = `moonil-backup-${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.json`;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href), 3000);
   toast('백업 파일을 내보냈습니다');
@@ -1378,13 +1696,16 @@ $('#importFile').addEventListener('change', e=>{
       const d = JSON.parse(rd.result);
       if(!d || !Array.isArray(d.videos)) throw new Error('형식');
       if(!confirm(`영상 ${d.videos.length}개를 불러옵니다.\n지금 저장된 영상(${videos.length}개)은 교체됩니다. 계속할까요?`)) return;
-      videos = d.videos.map(v=>({ ...v, id: v.id || uid() }));
+      videos = d.videos.map(v=>({ ...v, id: v.id || uid(), listName: typeof v.listName === 'string' ? v.listName : '' }));
       if(Array.isArray(d.playlists) && d.playlists.length) playlists = d.playlists;
+      lists = normLists(d.lists || {});
+      videos.forEach(v=>{ if(v.category && v.listName){ if(!lists[v.category]) lists[v.category]=[]; if(!lists[v.category].includes(v.listName)) lists[v.category].push(v.listName); } });
       liked = Array.isArray(d.liked)? d.liked : [];
       history = Array.isArray(d.history)? d.history : [];
-      lsSet(KEY.videos, videos); lsSet(KEY.playlists, playlists);
+      lsSet(KEY.videos, videos); lsSet(KEY.playlists, playlists); lsSet(KEY.lists, lists);
       lsSet(KEY.liked, liked); lsSet(KEY.history, history);
       render(); toast(`${videos.length}개 영상을 불러왔습니다`);
+      cloudPush('JSON 불러오기', cloudReplaceAll);
     }catch(err){ toast('JSON 파일을 읽을 수 없습니다','warn'); }
     finally{ e.target.value=''; }
   };
@@ -1406,6 +1727,7 @@ document.addEventListener('click', e=>{
       { label:'재생', icon:I.play, run:()=>openVideo(id) },
       { label:'수정', icon:I.edit, run:()=>openAdd({id}) },
       { label:'재생목록 이동', icon:I.folder, run:()=>openMove(id) },
+      { label:'리스트 지정', icon:I.list, run:()=>openMoveList(id) },
       { label: liked.includes(id)? '즐겨찾기 해제':'즐겨찾기에 추가', icon: liked.includes(id)? I.heart : I.heartFill, run:()=>toggleLike(id) },
       { label:'유튜브에서 열기', icon:I.external, run:()=>window.open(ytUrl(v),'_blank','noopener') },
       '-',
@@ -1425,12 +1747,23 @@ document.addEventListener('click', e=>{
     return;
   }
   if(act === 'nav-home'){ nav('#/'); return; }
-  if(act === 'playlist'){ nav('#/p/'+encodeURIComponent(el.dataset.name)); return; }
+  if(act === 'playlist'){ activeList = '전체'; nav('#/p/'+encodeURIComponent(el.dataset.name)); return; }
   if(act === 'chip'){
     activeChip = el.dataset.chip;
+    activeList = '전체';
     if(location.hash && location.hash!=='#/' && location.hash.startsWith('#/p/')) window.history.replaceState(null,'','#/');
     render(); return;
   }
+  if(act === 'list-chip'){ activeList = el.dataset.list || '전체'; render(); return; }
+  if(act === 'new-list'){ openNewList(activeChip); return; }
+  if(act === 'manage-lists'){ openListManager(activeChip); return; }
+  if(act === 'submit-newlist'){ submitNewList(el.dataset.pl); return; }
+  if(act === 'add-list'){ addListFromManager(el.dataset.pl); return; }
+  if(act === 'rename-list'){ openRenameList(el.dataset.pl, el.dataset.list, !!$('#lmList')); return; }
+  if(act === 'submit-rename-list'){ submitRenameList(el.dataset.pl, el.dataset.list); return; }
+  if(act === 'delete-list'){ deleteList(el.dataset.pl, el.dataset.list, !!$('#lmList')); return; }
+  if(act === 'do-move-list'){ doMoveList(id, el.dataset.list); return; }
+  if(act === 'do-move-list-new'){ doMoveListNew(id); return; }
   if(act === 'drawer'){ document.body.classList.toggle('drawer'); return; }
   if(act === 'close-drawer'){ document.body.classList.remove('drawer'); return; }
   if(act === 'theme'){ applyTheme(theme==='dark'?'light':'dark'); return; }
@@ -1580,10 +1913,14 @@ async function decodeShare(token){
   return JSON.parse(new TextDecoder().decode(bytes));
 }
 function makeSharePayload(vids, pls){
+  const plSet = new Set([...(pls||[]), ...(vids||[]).map(v=>v.category).filter(Boolean)]);
+  const lOut = {};
+  plSet.forEach(pl=>{ const arr = listsOf(pl); if(arr.length) lOut[pl] = arr; });
   return {
-    app:'MyTube', v:2, t:Date.now(),
+    app:'MOONIL', v:2, t:Date.now(),
     p:(pls||[]).filter(x=>typeof x==='string' && x),
-    d:(vids||[]).map(v=>[v.ytId, v.type||'video', v.title||'', v.channel||'', v.category||'', v.memo||'', v.addedAt||''])
+    l:lOut,
+    d:(vids||[]).map(v=>[v.ytId, v.type||'video', v.title||'', v.channel||'', v.category||'', v.memo||'', v.addedAt||'', v.listName||''])
   };
 }
 function shareFromPayload(payload){
@@ -1595,12 +1932,24 @@ function shareFromPayload(payload){
     if(!/^[A-Za-z0-9_-]{11}$/.test(ytId)) return;
     const type = a[1]==='shorts' || a[1]==='live' ? a[1] : 'video';
     const at = a[6] && !isNaN(new Date(a[6]).getTime()) ? String(a[6]) : new Date().toISOString();
-    list.push({ id:'sh'+i+'_'+ytId, ytId, type, title:String(a[2]||'제목 없음'), channel:String(a[3]||''), category:String(a[4]||''), memo:String(a[5]||''), addedAt:at });
+    list.push({ id:'sh'+i+'_'+ytId, ytId, type, title:String(a[2]||'제목 없음'), channel:String(a[3]||''), category:String(a[4]||''), memo:String(a[5]||''), addedAt:at, listName:String(a[7]||'') });
   });
   const pls = [];
   (Array.isArray(payload.p)? payload.p : []).forEach(x=>{ if(typeof x==='string' && x && !pls.includes(x)) pls.push(x); });
   list.forEach(v=>{ if(v.category && !pls.includes(v.category)) pls.push(v.category); });
-  return { videos:list, playlists:pls, at:Number(payload.t)||Date.now() };
+  const outLists = {};
+  if(payload.l && typeof payload.l==='object' && !Array.isArray(payload.l)){
+    Object.keys(payload.l).forEach(pl=>{
+      if(Array.isArray(payload.l[pl])) outLists[pl] = payload.l[pl].filter(x=>typeof x==='string' && x).slice(0, 100);
+    });
+  }
+  list.forEach(v=>{
+    if(v.listName){
+      if(!outLists[v.category]) outLists[v.category] = [];
+      if(!outLists[v.category].includes(v.listName)) outLists[v.category].push(v.listName);
+    }
+  });
+  return { videos:list, playlists:pls, lists:outLists, at:Number(payload.t)||Date.now() };
 }
 function activateShared(sh){
   shared = sh;
@@ -1651,28 +2000,37 @@ function importShared(){
   let added = 0;
   shared.videos.forEach(sv=>{
     if(!ownYt.has(sv.ytId)){
-      videos.unshift({ id:uid(), ytId:sv.ytId, type:sv.type, title:sv.title, channel:sv.channel, category:sv.category, memo:sv.memo, addedAt:sv.addedAt });
+      videos.unshift({ id:uid(), ytId:sv.ytId, type:sv.type, title:sv.title, channel:sv.channel, category:sv.category, listName:sv.listName||'', memo:sv.memo, addedAt:sv.addedAt });
       ownYt.add(sv.ytId); added++;
     }
   });
   const merged = [...playlists];
   [...shared.playlists, ...shared.videos.map(v=>v.category)].forEach(p=>{ if(p && !merged.includes(p)) merged.push(p); });
   playlists = merged;
+  const mergedLists = normLists(lists);
+  Object.keys(shared.lists || {}).forEach(pl=>{
+    (shared.lists[pl] || []).forEach(n=>{
+      if(!mergedLists[pl]) mergedLists[pl] = [];
+      if(!mergedLists[pl].includes(n)) mergedLists[pl].push(n);
+    });
+  });
+  lists = mergedLists;
   dismissed = dismissed.filter(yt=> !sharedYt.has(yt));
-  lsSet(KEY.videos, videos); lsSet(KEY.playlists, playlists); lsSet(KEY.dismissed, dismissed);
-  shared = null; activeChip = '전체';
+  lsSet(KEY.videos, videos); lsSet(KEY.playlists, playlists); lsSet(KEY.lists, lists); lsSet(KEY.dismissed, dismissed);
+  shared = null; activeChip = '전체'; activeList = '전체';
   try{ sessionStorage.removeItem(SKEY); }catch(e){}
   window.history.replaceState(null, '', location.pathname + location.search + '#/');
   render();
   toast(added? `내 목록에 ${added}개 영상을 가져왔습니다` : '이미 내 목록에 있는 영상입니다');
-  loadDefaultVideos();
+  if(cloud.active) cloudPush('공유 목록 가져오기', cloudReplaceAll);
+  cloudRefreshAfterShared();
 }
 function leaveShared(){
-  shared = null; activeChip = '전체';
+  shared = null; activeChip = '전체'; activeList = '전체';
   try{ sessionStorage.removeItem(SKEY); }catch(e){}
   window.history.replaceState(null, '', location.pathname + location.search + '#/');
   render();
-  loadDefaultVideos();
+  cloudRefreshAfterShared();
 }
 async function handleShareFromHash(){
   const raw = location.hash.slice('#share='.length);
@@ -1695,7 +2053,7 @@ async function handleShareFromHash(){
 /* ---------- default shared list (videos.json) ---------- */
 let defaultVideosLoaded = false;
 async function loadDefaultVideos(){
-  if(defaultVideosLoaded || shared) return;
+  if(defaultVideosLoaded || shared || cloud.active) return;
   defaultVideosLoaded = true;
   let data;
   try{
@@ -1712,6 +2070,7 @@ async function loadDefaultVideos(){
     videos.push({
       id: uid(), ytId: dv.ytId, type: dv.type==='shorts'||dv.type==='live'? dv.type : 'video',
       title: String(dv.title||''), channel: String(dv.channel||''), category: String(dv.category||''),
+      listName: typeof dv.listName === 'string' ? dv.listName : '',
       memo: String(dv.memo||''), addedAt: dv.addedAt && !isNaN(new Date(dv.addedAt).getTime()) ? String(dv.addedAt) : new Date().toISOString()
     });
     have.add(dv.ytId); changed = true;
@@ -1719,10 +2078,244 @@ async function loadDefaultVideos(){
   if(Array.isArray(data.playlists)){
     data.playlists.forEach(p=>{ if(typeof p==='string' && p && !playlists.includes(p)){ playlists.push(p); changed = true; } });
   }
+  if(data.lists && typeof data.lists === 'object' && !Array.isArray(data.lists)){
+    Object.keys(data.lists).forEach(pl=>{
+      if(!Array.isArray(data.lists[pl])) return;
+      data.lists[pl].forEach(n=>{
+        if(typeof n !== 'string' || !n) return;
+        if(!lists[pl]) lists[pl] = [];
+        if(!lists[pl].includes(n)){ lists[pl].push(n); changed = true; }
+      });
+    });
+  }
   if(changed){
-    lsSet(KEY.videos, videos); lsSet(KEY.playlists, playlists);
+    lsSet(KEY.videos, videos); lsSet(KEY.playlists, playlists); lsSet(KEY.lists, lists);
     if(!shared) render();
   }
+}
+
+/* ---------- shared DB (Supabase REST) ---------- */
+const CLOUD_CFG = (function(){
+  const o = (typeof window !== 'undefined' && window.MOONIL_SUPABASE) || null;
+  const url = String((o && o.SUPABASE_URL) || SUPABASE_URL || '').trim().replace(/\/+$/, '');
+  const key = String((o && o.SUPABASE_ANON_KEY) || SUPABASE_ANON_KEY || '').trim();
+  return { url, key };
+})();
+const cloud = {
+  url: CLOUD_CFG.url, key: CLOUD_CFG.key,
+  active: false, fp: '', timer: null, pending: 0, pulling: false, chain: null,
+  get enabled(){ return !!(this.url && this.key); }
+};
+function cloudHeaders(extra){
+  return Object.assign({ apikey: cloud.key, Authorization: 'Bearer ' + cloud.key, 'Content-Type': 'application/json' }, extra || {});
+}
+async function rest(path, opts){
+  const o = opts || {};
+  const res = await fetch(cloud.url + '/rest/v1/' + path, {
+    method: o.method || 'GET',
+    headers: cloudHeaders(o.headers),
+    body: o.body !== undefined ? JSON.stringify(o.body) : undefined,
+    cache: 'no-store'
+  });
+  if(!res.ok){
+    let detail = ''; try{ detail = (await res.text()).slice(0, 200); }catch(e){}
+    throw new Error('Supabase ' + res.status + ' ' + detail);
+  }
+  if(res.status === 204) return null;
+  const text = await res.text();
+  return text ? JSON.parse(text) : null;
+}
+function cloudRowToVideo(r){
+  return {
+    id: String(r.id || uid()), ytId: String(r.yt_id || ''),
+    type: r.type === 'shorts' || r.type === 'live' ? r.type : 'video',
+    title: String(r.title || ''), channel: String(r.channel || ''),
+    category: String(r.category || ''), listName: String(r.list_name || ''),
+    memo: String(r.memo || ''),
+    addedAt: r.added_at && !isNaN(new Date(r.added_at).getTime()) ? String(r.added_at) : new Date().toISOString()
+  };
+}
+function cloudVideoToRow(v){
+  return {
+    id: v.id, yt_id: v.ytId, type: v.type === 'shorts' || v.type === 'live' ? v.type : 'video',
+    title: v.title || '', channel: v.channel || '', category: v.category || '', list_name: v.listName || '',
+    memo: v.memo || '', added_at: v.addedAt || new Date().toISOString(), updated_at: new Date().toISOString()
+  };
+}
+async function cloudFetchAll(){
+  const [vr, pr, lr] = await Promise.all([
+    rest('moonil_videos?select=id,yt_id,type,title,channel,category,list_name,memo,added_at&order=added_at.desc,id.asc&limit=1000'),
+    rest('moonil_playlists?select=name,position&order=position.asc,name.asc&limit=200'),
+    rest('moonil_lists?select=playlist,name,position&order=position.asc,name.asc&limit=1000')
+  ]);
+  const vids = (Array.isArray(vr) ? vr : [])
+    .filter(r=> r && /^[A-Za-z0-9_-]{11}$/.test(String(r.yt_id || '')))
+    .map(cloudRowToVideo);
+  const pls = (Array.isArray(pr) ? pr : [])
+    .map(r=> String((r && r.name) || '').trim()).filter(Boolean);
+  const listMap = {};
+  (Array.isArray(lr) ? lr : []).forEach(r=>{
+    const pl = String((r && r.playlist) || '').trim(), nm = String((r && r.name) || '').trim();
+    if(!pl || !nm) return;
+    if(!listMap[pl]) listMap[pl] = [];
+    if(!listMap[pl].includes(nm)) listMap[pl].push(nm);
+  });
+  return { videos: vids, playlists: pls, lists: listMap };
+}
+function cloudFingerprint(data){
+  return JSON.stringify({
+    v: (data.videos||[]).map(v=>[v.id, v.ytId, v.type, v.title, v.channel, v.category, v.listName||'', v.memo, v.addedAt]),
+    p: data.playlists||[],
+    l: data.lists||{}
+  });
+}
+async function cloudUpsertVideo(v){
+  await rest('moonil_videos?on_conflict=id', {
+    method:'POST', headers:{'Prefer':'resolution=merge-duplicates,return=minimal'}, body: cloudVideoToRow(v)
+  });
+}
+async function cloudPatchVideo(id, patch){
+  await rest('moonil_videos?id=eq.' + encodeURIComponent(id), {
+    method:'PATCH', headers:{'Prefer':'return=minimal'},
+    body: Object.assign({ updated_at: new Date().toISOString() }, patch || {})
+  });
+}
+async function cloudDeleteVideo(id){
+  await rest('moonil_videos?id=eq.' + encodeURIComponent(id), { method:'DELETE' });
+}
+async function cloudUpsertPlaylistsBody(list){
+  if(!list.length) return;
+  await rest('moonil_playlists?on_conflict=name', {
+    method:'POST', headers:{'Prefer':'resolution=merge-duplicates,return=minimal'},
+    body: list.map((name, i)=>({ name, position:i }))
+  });
+}
+async function cloudSyncPlaylists(){
+  const cur = playlists.slice();
+  await cloudUpsertPlaylistsBody(cur);
+  const existing = await rest('moonil_playlists?select=name&limit=200');
+  const have = new Set(cur);
+  for(const r of (Array.isArray(existing) ? existing : [])){
+    const n = String((r && r.name) || '');
+    if(n && !have.has(n)) await rest('moonil_playlists?name=eq.' + encodeURIComponent(n), { method:'DELETE' });
+  }
+}
+async function cloudSyncLists(){
+  const rows = [];
+  Object.keys(lists).forEach(pl=>{
+    (lists[pl] || []).forEach((name, i)=> rows.push({ playlist: pl, name, position: i }));
+  });
+  if(rows.length){
+    await rest('moonil_lists?on_conflict=playlist,name', {
+      method:'POST', headers:{'Prefer':'resolution=merge-duplicates,return=minimal'}, body: rows
+    });
+  }
+  const existing = await rest('moonil_lists?select=playlist,name&limit=1000');
+  const have = new Set(rows.map(r=> r.playlist + '\u0001' + r.name));
+  for(const r of (Array.isArray(existing) ? existing : [])){
+    const pl = String((r && r.playlist) || ''), nm = String((r && r.name) || '');
+    if(nm && !have.has(pl + '\u0001' + nm)){
+      await rest('moonil_lists?playlist=eq.' + encodeURIComponent(pl) + '&name=eq.' + encodeURIComponent(nm), { method:'DELETE' });
+    }
+  }
+}
+async function cloudReplaceAll(){
+  if(videos.length){
+    await rest('moonil_videos?on_conflict=id', {
+      method:'POST', headers:{'Prefer':'resolution=merge-duplicates,return=minimal'},
+      body: videos.map(v=>cloudVideoToRow(v))
+    });
+  }
+  const existing = await rest('moonil_videos?select=id&limit=1000');
+  const have = new Set(videos.map(v=>v.id));
+  for(const r of (Array.isArray(existing) ? existing : [])){
+    if(r && r.id && !have.has(r.id)) await rest('moonil_videos?id=eq.' + encodeURIComponent(r.id), { method:'DELETE' });
+  }
+  await cloudSyncPlaylists();
+  await cloudSyncLists();
+}
+function cloudPush(label, fn){
+  if(!cloud.active) return Promise.resolve(false);
+  cloud.pending++;
+  cloud.chain = (cloud.chain || Promise.resolve()).then(async ()=>{
+    let ok = false;
+    try{
+      await fn();
+      cloud.fp = cloudFingerprint({ videos, playlists, lists });
+      ok = true;
+    }catch(e){
+      toast('공유 DB에 저장하지 못했습니다 · ' + (label || '변경'), 'warn');
+    }finally{
+      cloud.pending = Math.max(0, cloud.pending - 1);
+    }
+    if(!ok && cloud.pending === 0){ cloud.fp = ''; cloudPull(); }
+    return ok;
+  });
+  return cloud.chain;
+}
+async function cloudPull(){
+  if(!cloud.active || cloud.pending > 0 || cloud.pulling) return;
+  cloud.pulling = true;
+  try{
+    const data = await cloudFetchAll();
+    if(cloud.pending > 0) return;
+    const fp = cloudFingerprint(data);
+    if(fp === cloud.fp) return;
+    cloud.fp = fp;
+    videos = data.videos; playlists = data.playlists; lists = data.lists || {};
+    lsSet(KEY.videos, videos); lsSet(KEY.playlists, playlists); lsSet(KEY.lists, lists);
+    if(location.hash.startsWith('#/watch/')){
+      const wid = decodeURIComponent(location.hash.split('/')[2] || '');
+      if(wid && findVideo(wid)) return;   // 보던 영상이 그대로면 재생을 끊지 않음
+    }
+    render();
+  }catch(e){ /* 네트워크 오류는 다음 주기에 다시 시도 */ }
+  finally{ cloud.pulling = false; }
+}
+function cloudStartPolling(){
+  if(cloud.timer) clearInterval(cloud.timer);
+  cloud.timer = setInterval(()=>{ if(!document.hidden) cloudPull(); }, 8000);
+  window.addEventListener('focus', ()=>{ cloudPull(); });
+  window.addEventListener('online', ()=>{ cloudPull(); });
+  document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) cloudPull(); });
+}
+async function cloudSeed(vids, pls){
+  await cloudUpsertPlaylistsBody(pls);
+  await cloudSyncLists();
+  if(vids.length){
+    await rest('moonil_videos?on_conflict=id', {
+      method:'POST', headers:{'Prefer':'resolution=merge-duplicates,return=minimal'},
+      body: vids.map(v=>cloudVideoToRow(v))
+    });
+  }
+}
+async function cloudInit(){
+  if(!cloud.enabled || cloud.active) return cloud.active;
+  cloud.active = true;
+  try{
+    let data = await cloudFetchAll();
+    if(!data.videos.length && !data.playlists.length && !Object.keys(data.lists || {}).length && !shared){
+      /* 첫 연결: 이 기기의 목록(기본 재생목록 포함)을 공유 DB의 시작 목록으로 올림 */
+      if(!playlists.length) playlists = DEFAULT_PLAYLISTS.slice();
+      await cloudSeed(videos, playlists);
+      data = await cloudFetchAll();
+    }
+    cloud.fp = cloudFingerprint(data);
+    videos = data.videos; playlists = data.playlists; lists = data.lists || {};
+    lsSet(KEY.videos, videos); lsSet(KEY.playlists, playlists); lsSet(KEY.lists, lists);
+    render();
+    cloudStartPolling();
+    return true;
+  }catch(e){
+    cloud.active = false;
+    if(!shared) toast('공유 DB에 연결하지 못했습니다. 이 기기에만 저장됩니다', 'warn');
+    return false;
+  }
+}
+function cloudRefreshAfterShared(){
+  if(cloud.enabled){
+    if(cloud.active) cloudPull(); else cloudInit();
+  } else loadDefaultVideos();
 }
 
 /* ---------- init ---------- */
@@ -1735,6 +2328,7 @@ window.addEventListener('hashchange', ()=>{
 (async function boot(){
   if(location.hash.startsWith('#share=')){
     await handleShareFromHash();
+    if(cloud.enabled) cloudInit();
     return;
   }
   try{
@@ -1742,19 +2336,27 @@ window.addEventListener('hashchange', ()=>{
     if(raw){ const sh = shareFromPayload(JSON.parse(raw)); if(sh) shared = sh; }
   }catch(e){}
   render();
-  if(!shared) loadDefaultVideos();
+  if(cloud.enabled){
+    const ok = await cloudInit();
+    if(!ok && !shared) loadDefaultVideos();
+  } else if(!shared){
+    loadDefaultVideos();
+  }
 })();
 
 /* expose a tiny API for smoke tests / debugging */
-window.MyTube = {
+window.MOONIL = {
   get videos(){ return V(); },
   get playlists(){ return P(); },
+  get lists(){ return L(); },
   get ownVideos(){ return videos; },
   get shared(){ return shared; },
   get liked(){ return liked; },
   get history(){ return history; },
+  get cloud(){ return { enabled: cloud.enabled, active: cloud.active }; },
   storageKeys: KEY
 };
+window.MyTube = window.MOONIL; // 이전 이름 호환
 })();
 </script>
 </body>
