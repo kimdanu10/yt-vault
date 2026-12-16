@@ -46,7 +46,10 @@ create table if not exists public.moonil_lists (
 create index if not exists moonil_videos_added_at_idx on public.moonil_videos (added_at desc);
 create index if not exists moonil_lists_position_idx on public.moonil_lists (playlist, position);
 
--- ---------- RLS: anon 공개 접근 허용 ----------
+-- ---------- RLS 및 권한: anon 공개 접근 허용 ----------
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on public.moonil_videos, public.moonil_playlists, public.moonil_lists to anon, authenticated;
+
 alter table public.moonil_videos enable row level security;
 alter table public.moonil_playlists enable row level security;
 alter table public.moonil_lists enable row level security;
