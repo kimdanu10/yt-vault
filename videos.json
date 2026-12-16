@@ -1,0 +1,26 @@
+{
+  "app": "MyTube",
+  "version": 2,
+  "updatedAt": "2026-12-16T15:50:00+09:00",
+  "playlists": ["공부", "통합사회2", "통합과학2", "한국사2"],
+  "videos": [
+    {
+      "ytId": "iG9CE55wbtY",
+      "type": "video",
+      "title": "Do schools kill creativity? | Sir Ken Robinson | TED",
+      "channel": "TED",
+      "category": "공부",
+      "memo": "영어 듣기 겸 TED 강연. 자막 켜고 보기.",
+      "addedAt": "2026-12-14T21:10:00+09:00"
+    },
+    {
+      "ytId": "arj7oStGLkU",
+      "type": "video",
+      "title": "Inside the Mind of a Master Procrastinator | Tim Urban | TED",
+      "channel": "TED",
+      "category": "공부",
+      "memo": "미루는 습관에 관한 TED 강연. 영어 듣기 겸 공부.",
+      "addedAt": "2026-12-15T21:30:00+09:00"
+    }
+  ]
+}

@@ -99,10 +99,14 @@ svg{display:block}
 .btn-add:hover{filter:brightness(1.07)}
 .btn-add:active{transform:scale(.97)}
 .btn-add svg{width:18px;height:18px}
-.hdr-user{
-  width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#5b6cff,#b44bff);
-  display:grid;place-items:center;font-size:13px;font-weight:700;color:#fff;margin-left:4px;
+.btn-share{
+  display:flex;align-items:center;gap:6px;height:36px;padding:0 13px;border-radius:18px;
+  background:var(--chip); color:var(--text); font-weight:600; font-size:13px; letter-spacing:-.1px;
+  white-space:nowrap; transition:background .12s, transform .12s;
 }
+.btn-share:hover{background:var(--chip-hover)}
+.btn-share:active{transform:scale(.97)}
+.btn-share svg{width:17px;height:17px;flex:0 0 auto}
 
 /* ============ sidebar ============ */
 .side{
@@ -248,6 +252,32 @@ html[data-theme="light"] .thumb .ph{background:linear-gradient(135deg,#eceef4,#d
 .empty h2{margin:0;font-size:19px;font-weight:700;letter-spacing:-.3px}
 .empty p{margin:0;color:var(--text-2);font-size:13.5px;max-width:420px}
 .empty .btn{margin-top:16px;height:40px;padding:0 18px;border-radius:20px}
+.btn.share-sm{display:none}
+
+/* ============ shared mode ============ */
+.share-banner{
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  background:var(--bg-2);border:1px solid var(--border);border-radius:12px;
+  padding:10px 14px;margin:0 0 12px;
+}
+html[data-theme="dark"] .share-banner{background:#151b2b;border-color:#2a3554}
+.share-banner .sb-ico{
+  width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;
+  background:rgba(62,166,255,.16);color:var(--blue);
+}
+.share-banner .sb-ico svg{width:18px;height:18px}
+.share-banner .sb-txt{flex:1 1 220px;min-width:0;font-size:13px;color:var(--text-2);line-height:1.45}
+.share-banner .sb-txt b{color:var(--text);font-size:13.5px;margin-right:5px}
+.share-banner .sb-btns{display:flex;gap:8px;flex-wrap:wrap}
+@media (max-width:640px){
+  .share-banner{padding:10px 12px;gap:10px}
+  .share-banner .sb-btns{width:100%}
+  .share-banner .sb-btns .btn{flex:1 1 auto}
+}
+body.shared-mode .bnav button[data-nav="liked"],
+body.shared-mode .bnav button[data-nav="history"]{display:none}
+body.shared-mode .btn-add,
+body.shared-mode .fab{display:none}
 
 /* ============ watch ============ */
 .watch{display:grid;grid-template-columns:minmax(0,1fr) 402px;gap:24px;align-items:start}
@@ -434,6 +464,9 @@ html[data-theme="dark"] .prev{background:#161616}
   .brand-badge{display:none}
   .btn-add span{display:none}
   .btn-add{width:40px;height:40px;padding:0;justify-content:center;border-radius:50%}
+  .btn-share span{display:none}
+  .btn-share{width:40px;height:40px;padding:0;justify-content:center;border-radius:50%}
+  .btn.share-sm{display:inline-flex}
   .bnav{display:block}
   .fab{display:grid}
   .chips{top:calc(var(--hdr) + 48px);padding-bottom:12px}
@@ -447,7 +480,6 @@ html[data-theme="dark"] .prev{background:#161616}
   .searchbar{order:5;flex-basis:100%;padding:0;margin-top:4px}
   .searchbox{height:40px;max-width:none}
   .hdr-actions{margin-left:auto}
-  .hdr-user{display:none}
   .side{top:104px}
   .main{padding-top:112px}
   .chips{top:104px}
@@ -503,13 +535,16 @@ html[data-theme="dark"] .prev{background:#161616}
       <svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 11V4h-2v7H4v2h7v7h2v-7h7v-2z"/></svg>
       <span>영상 추가</span>
     </button>
+    <button class="btn-share" data-act="share-list" id="shareListBtn" aria-label="공유 링크 복사" title="공유 링크 복사">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M10 13a4 4 0 0 0 5.7 0l2.6-2.6a4 4 0 0 0-5.7-5.7L11.4 6" stroke-linecap="round"/><path d="M14 11a4 4 0 0 0-5.7 0l-2.6 2.6a4 4 0 0 0 5.7 5.7L12.6 18" stroke-linecap="round"/></svg>
+      <span>공유 링크 복사</span>
+    </button>
     <button class="icon-btn" data-act="theme" id="themeBtn" aria-label="테마 전환" title="다크/라이트 모드">
       <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36A6.5 6.5 0 0 1 12 3z"/></svg>
     </button>
     <button class="icon-btn" data-act="backup" aria-label="백업" title="JSON 백업 / 불러오기">
       <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 8a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0-5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg>
     </button>
-    <div class="hdr-user" title="김단우">단</div>
   </div>
 </header>
 
@@ -560,8 +595,11 @@ const KEY = {
   playlists:'yt_vault_playlists_v1',
   theme:'yt_vault_theme_v1',
   liked:'yt_vault_liked_v1',
-  history:'yt_vault_history_v1'
+  history:'yt_vault_history_v1',
+  dismissed:'yt_vault_dismissed_v1',
+  migrated:'yt_vault_migrated_v2'
 };
+const SKEY = 'yt_share_session_v2';
 const $ = (s,r=document)=>r.querySelector(s);
 const $$ = (s,r=document)=>Array.from(r.querySelectorAll(s));
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -601,16 +639,16 @@ function lsGet(k, fb){ try{ const v = localStorage.getItem(k); return v? JSON.pa
 function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){ toast('저장 공간을 쓸 수 없습니다','warn'); } }
 
 /* ---------- state ---------- */
+const DEFAULT_PLAYLISTS = ['공부','통합사회2','통합과학2','한국사2'];
+const LEGACY_PLAYLISTS = ['음악','게임','나중에 볼 영상'];
+const LEGACY_SEED_YT = ['dQw4w9WgXcQ','9bZkp7q19f0'];
+
 const SEED = [
   { ytId:'iG9CE55wbtY', title:'Do schools kill creativity? | Sir Ken Robinson | TED', channel:'TED', category:'공부',
     memo:'영어 듣기 겸 TED 강연. 자막 켜고 보기.', addedAt:'2026-12-14T21:10:00+09:00' },
-  { ytId:'dQw4w9WgXcQ', title:'Rick Astley - Never Gonna Give You Up (Official Music Video)', channel:'Rick Astley', category:'음악',
-    memo:'', addedAt:'2026-12-15T18:42:00+09:00' },
-  { ytId:'9bZkp7q19f0', title:'PSY - GANGNAM STYLE(강남스타일) M/V', channel:'officialpsy', category:'음악',
-    memo:'', addedAt:'2026-12-15T23:05:00+09:00' }
+  { ytId:'arj7oStGLkU', title:'Inside the Mind of a Master Procrastinator | Tim Urban | TED', channel:'TED', category:'공부',
+    memo:'미루는 습관에 관한 TED 강연. 영어 듣기 겸 공부.', addedAt:'2026-12-15T21:30:00+09:00' }
 ];
-
-const DEFAULT_PLAYLISTS = ['음악','공부','게임','나중에 볼 영상'];
 
 let videos = lsGet(KEY.videos, null);
 if(!Array.isArray(videos)){
@@ -623,10 +661,23 @@ let liked = lsGet(KEY.liked, []);
 if(!Array.isArray(liked)) liked = [];
 let history = lsGet(KEY.history, []);
 if(!Array.isArray(history)) history = [];
+let dismissed = lsGet(KEY.dismissed, []);
+if(!Array.isArray(dismissed)) dismissed = [];
 let theme = lsGet(KEY.theme, 'dark');
 
-const filters = ['전체', ...playlists];
-function allTags(){ const t = new Set(); videos.forEach(v=>{ if(v.category) t.add(v.category); }); return [...t]; }
+/* one-time migration (v2): keep only study playlists and drop the old sample videos */
+if(!lsGet(KEY.migrated, false)){
+  videos = videos.filter(v=> !(v && LEGACY_SEED_YT.includes(v.ytId) && v.category === '음악'));
+  const custom = playlists.filter(p=> p && !LEGACY_PLAYLISTS.includes(p) && !DEFAULT_PLAYLISTS.includes(p));
+  playlists = [...DEFAULT_PLAYLISTS, ...custom];
+  lsSet(KEY.videos, videos); lsSet(KEY.playlists, playlists); lsSet(KEY.migrated, true);
+}
+
+/* shared mode: a friend's list opened from a #share= link stays read-only and never touches localStorage */
+let shared = null;
+function V(){ return shared ? shared.videos : videos; }
+function P(){ return shared ? shared.playlists : playlists; }
+function allTags(){ const t = new Set(); V().forEach(v=>{ if(v.category) t.add(v.category); }); return [...t]; }
 
 /* ---------- view state ---------- */
 let query = '';
@@ -734,11 +785,16 @@ function applyTheme(t){
 function renderSide(){
   const v = location.hash;
   const active = (k)=> v === k ? 'on' : '';
-  const catCount = c => videos.filter(x=>x.category===c).length;
-  const custom = playlists;
-  const extra = allTags().filter(t=>!playlists.includes(t));
+  const VV = V(), PP = P();
+  const catCount = c => VV.filter(x=>x.category===c).length;
+  const custom = PP;
+  const extra = allTags().filter(t=>!PP.includes(t));
 
-  $('#side').innerHTML = `
+  const top = shared ? `
+    <div class="side-sec">
+      <button class="nav-item ${v===''||v==='#/'?'on':''}" data-act="nav" data-nav="home">
+        ${I.home}<span class="lbl">공유 홈</span></button>
+    </div>` : `
     <div class="side-sec">
       <button class="nav-item ${v===''||v==='#/'?'on':''}" data-act="nav" data-nav="home">
         ${I.home}<span class="lbl">홈</span></button>
@@ -746,19 +802,21 @@ function renderSide(){
         ${liked.length? I.heartFill : I.heart}<span class="lbl">즐겨찾기</span><span class="cnt">${liked.length}</span></button>
       <button class="nav-item ${active('#/history')}" data-act="nav" data-nav="history">
         ${I.clock}<span class="lbl">시청 기록</span><span class="cnt">${history.length}</span></button>
-    </div>
+    </div>`;
+
+  $('#side').innerHTML = `${top}
 
     <div class="side-sec">
       <div class="side-title"><span>재생목록</span>
-        <button class="dot-btn" data-act="new-playlist" title="새 재생목록">${I.plus}</button>
+        ${shared? '' : `<button class="dot-btn" data-act="new-playlist" title="새 재생목록">${I.plus}</button>`}
       </div>
       <button class="nav-item ${active('#/p/전체')||v===''||v==='#/'?'on':''}" data-act="nav" data-nav="all">
-        <span class="pl-dot">${I.list}</span><span class="lbl">전체 영상</span><span class="cnt">${videos.length}</span></button>
+        <span class="pl-dot">${I.list}</span><span class="lbl">전체 영상</span><span class="cnt">${VV.length}</span></button>
       ${custom.map(p=>`
         <button class="nav-item ${active('#/p/'+encodeURIComponent(p))}" data-act="playlist" data-name="${esc(p)}">
           <span class="pl-dot" style="background:hsl(${hue(p)} 45% 32%)">${I.folder}</span>
           <span class="lbl">${esc(p)}</span><span class="cnt">${catCount(p)}</span>
-          <span class="row-more" data-act="playlist-menu" data-name="${esc(p)}" role="button" title="재생목록 관리">${I.more}</span>
+          ${shared? '' : `<span class="row-more" data-act="playlist-menu" data-name="${esc(p)}" role="button" title="재생목록 관리">${I.more}</span>`}
         </button>`).join('')}
       ${extra.length? `<div class="side-title" style="font-size:12px;color:var(--text-2);padding-top:10px">저장된 태그</div>
         ${extra.map(t=>`<button class="nav-item" data-act="playlist" data-name="${esc(t)}">
@@ -766,8 +824,9 @@ function renderSide(){
     </div>
 
     <div class="side-foot">
-      <b>${videos.length}개 영상</b> 저장됨 · ${playlists.length}개 재생목록<br>
-      이 브라우저에만 저장됩니다. 기기 이동은 <b>백업 → JSON 내보내기</b>.
+      ${shared
+        ? `<b>${VV.length}개 영상</b> 공유 링크로 받은 목록<br>내 목록은 그대로 유지됩니다.`
+        : `<b>${VV.length}개 영상</b> 저장됨 · ${PP.length}개 재생목록<br>이 브라우저에만 저장됩니다. 기기 이동은 <b>백업 → JSON 내보내기</b>.`}
     </div>`;
 }
 
@@ -807,7 +866,7 @@ function emptyHTML(title, body, btn, act){
 
 /* ---------- home ---------- */
 function filtered(){
-  let list = videos.slice();
+  let list = V().slice();
   if(activeChip && activeChip !== '전체') list = list.filter(v=>v.category===activeChip);
   if(query.trim()){
     const q = query.trim().toLowerCase();
@@ -817,8 +876,11 @@ function filtered(){
 }
 
 function renderHome(){
+  const VV = V(), PP = P();
   const list = filtered();
-  const chips = ['전체', ...playlists, ...allTags().filter(t=>!playlists.includes(t))];
+  const chips = ['전체', ...PP, ...allTags().filter(t=>!PP.includes(t))];
+  const shareBtn = `<button class="btn ghost sm share-sm" data-act="share-list">${I.link}공유 링크 복사</button>`;
+  const addBtn = shared? '' : `<button class="btn ghost sm" data-act="open-add">${I.plus}영상 추가</button>`;
   let head;
   if(query.trim()){
     head = `<div class="sec-head"><div><h1>‘${esc(query.trim())}’ 검색 결과</h1>
@@ -827,32 +889,39 @@ function renderHome(){
   } else if(activeChip !== '전체'){
     head = `<div class="sec-head"><div><h1>${esc(activeChip)}</h1>
       <div class="sub">${list.length}개의 영상 · ${esc(activeChip)} 재생목록</div></div>
-      <div class="tools"><button class="btn ghost sm" data-act="open-add">${I.plus}영상 추가</button></div></div>`;
+      <div class="tools">${shareBtn}${addBtn}</div></div>`;
+  } else if(shared){
+    head = `<div class="sec-head"><div><h1>공유된 영상</h1>
+      <div class="sub">공유 링크로 받은 영상 ${VV.length}개 · 최근 추가한 순</div></div>
+      <div class="tools">${shareBtn}</div></div>`;
   } else {
     head = `<div class="sec-head"><div><h1>홈</h1>
-      <div class="sub">저장한 영상 ${videos.length}개 · 최근 추가한 순</div></div>
-      <div class="tools"><button class="btn ghost sm" data-act="open-add">${I.plus}영상 추가</button></div></div>`;
+      <div class="sub">저장한 영상 ${VV.length}개 · 최근 추가한 순</div></div>
+      <div class="tools">${shareBtn}${addBtn}</div></div>`;
   }
+
+  const empty = query.trim()
+    ? emptyHTML('검색 결과가 없습니다', '다른 제목·채널·태그로 다시 검색해 보세요.', shared? '' : '영상 추가', 'open-add')
+    : (shared
+      ? emptyHTML('공유된 영상이 없어요', '공유 링크에 영상이 담겨 있지 않습니다.')
+      : emptyHTML('아직 저장한 영상이 없어요', '유튜브 링크를 붙여넣으면 썸네일이 자동으로 들어옵니다.', '첫 영상 추가', 'open-add'));
 
   return `<div class="chips" id="chips">
       ${chips.map(c=>`<button class="chip ${activeChip===c?'on':''}" data-act="chip" data-chip="${esc(c)}">${esc(c)}</button>`).join('')}
-      <button class="chip add-chip" data-act="new-playlist">${I.plus}재생목록</button>
+      ${shared? '' : `<button class="chip add-chip" data-act="new-playlist">${I.plus}재생목록</button>`}
     </div>
     ${head}
-    ${list.length? `<div class="grid">${list.map(cardHTML).join('')}</div>`
-      : (query.trim()
-        ? emptyHTML('검색 결과가 없습니다', '다른 제목·채널·태그로 다시 검색해 보세요.', '영상 추가', 'open-add')
-        : emptyHTML('아직 저장한 영상이 없어요', '유튜브 링크를 붙여넣으면 썸네일이 자동으로 들어옵니다.', '첫 영상 추가', 'open-add'))}`;
+    ${list.length? `<div class="grid">${list.map(cardHTML).join('')}</div>` : empty}`;
 }
 
 /* ---------- watch ---------- */
-function findVideo(id){ return videos.find(v=>v.id===id); }
+function findVideo(id){ return V().find(v=>v.id===id); }
 
 function renderWatch(v){
   if(!v) return emptyHTML('영상을 찾을 수 없습니다', '삭제되었거나 주소가 잘못되었습니다.', '홈으로', 'nav-home');
   const ch = v.channel || '알 수 없는 채널';
   const isLiked = liked.includes(v.id);
-  const others = videos.filter(x=>x.id!==v.id).sort((a,b)=>{
+  const others = V().filter(x=>x.id!==v.id).sort((a,b)=>{
     const ac = (a.category===v.category)?0:1, bc = (b.category===v.category)?0:1;
     if(ac!==bc) return ac-bc;
     return new Date(b.addedAt)-new Date(a.addedAt);
@@ -869,13 +938,15 @@ function renderWatch(v){
           <div><div class="nm">${esc(ch)}</div><div class="sb">${v.category? esc(v.category)+' · ':''}${esc(fmtDate(v.addedAt))} 저장</div></div>
         </div>
         <div class="w-actions">
+          ${shared ? `
+          <button class="act" data-act="share" data-id="${v.id}">${I.share}공유</button>
+          <a class="act" href="${ytUrl(v)}" target="_blank" rel="noopener">${I.external}유튜브</a>` : `
           <button class="act ${isLiked?'on':''}" data-act="like" data-id="${v.id}">${isLiked?I.heartFill:I.heart}${isLiked?'즐겨찾기됨':'좋아요'}</button>
-          <button class="act" data-act="later" data-id="${v.id}">${I.clock}나중에 볼</button>
           <button class="act" data-act="share" data-id="${v.id}">${I.share}공유</button>
           <button class="act" data-act="move" data-id="${v.id}">${I.folder}재생목록</button>
           <a class="act" href="${ytUrl(v)}" target="_blank" rel="noopener">${I.external}유튜브</a>
           <button class="act" data-act="edit" data-id="${v.id}">${I.edit}수정</button>
-          <button class="act danger" data-act="del" data-id="${v.id}">${I.trash}삭제</button>
+          <button class="act danger" data-act="del" data-id="${v.id}">${I.trash}삭제</button>`}
         </div>
       </div>
       <div class="w-desc ${v.memo?'':'open'}" data-act="desc-toggle">
@@ -909,7 +980,7 @@ function renderLiked(){
       : emptyHTML('즐겨찾기한 영상이 없어요', '영상 재생 화면에서 ‘좋아요’를 누르면 여기에 모입니다.', '홈으로', 'nav-home')}`;
 }
 function renderHistory(){
-  const items = history.map(h=>({ h, v: findVideo(h.id) })).filter(x=>x.v);
+  const items = history.map(h=>({ h, v: videos.find(x=>x.id===h.id) })).filter(x=>x.v);
   return `<div class="chips" style="visibility:hidden;height:0;padding:0"></div>
     <div class="sec-head"><div><h1>${I.clock} 시청 기록</h1><div class="sub">최근에 본 영상 ${items.length}개</div></div>
       ${items.length? `<div class="tools"><button class="btn ghost sm" data-act="clear-history">${I.trash}기록 지우기</button></div>`:''}</div>
@@ -935,16 +1006,18 @@ function parseHash(){
 
 let lastHash = null;
 function render(){
+  document.body.classList.toggle('shared-mode', !!shared);
   const r = parseHash();
   renderSide();
+  const banner = sharedBannerHTML();
 
   if(r.view === 'home'){
     if(r.playlist && r.playlist !== activeChip){ activeChip = r.playlist; }
     if(!r.playlist) activeChip = activeChip || '전체';
-    $('#main').innerHTML = renderHome();
+    $('#main').innerHTML = banner + renderHome();
   } else if(r.view === 'watch'){
     const v = findVideo(r.id);
-    $('#main').innerHTML = `<div class="chips" style="visibility:hidden;height:0;padding:0"></div>` + renderWatch(v);
+    $('#main').innerHTML = banner + `<div class="chips" style="visibility:hidden;height:0;padding:0"></div>` + renderWatch(v);
   } else if(r.view === 'liked'){
     $('#main').innerHTML = renderLiked();
   } else if(r.view === 'history'){
@@ -958,7 +1031,7 @@ function render(){
   // scroll reset on view change
   if(lastHash !== location.hash){ window.scrollTo({top:0}); lastHash = location.hash; }
   if(r.view === 'watch'){
-    document.title = (videos.find(v=>v.id===r.id)?.title || '영상') + ' — MyTube';
+    document.title = (V().find(v=>v.id===r.id)?.title || '영상') + ' — MyTube';
   } else document.title = 'MyTube — 영상 보관함';
 }
 
@@ -972,10 +1045,12 @@ function nav(path){
 }
 function openVideo(id){
   const v = findVideo(id); if(!v) return;
-  const h = history.filter(x=>x.id!==id);
-  h.unshift({ id, at:new Date().toISOString() });
-  history = h.slice(0, 120);
-  lsSet(KEY.history, history);
+  if(!shared){
+    const h = history.filter(x=>x.id!==id);
+    h.unshift({ id, at:new Date().toISOString() });
+    history = h.slice(0, 120);
+    lsSet(KEY.history, history);
+  }
   nav('#/watch/'+id);
 }
 
@@ -1019,7 +1094,7 @@ function openAdd(prefill){
     <div class="modal-bd">
       ${editing? '' : `
       <label class="field"><span>유튜브 링크 <em>watch · youtu.be · shorts · live 모두 가능</em></span>
-        <input class="inp" id="f-url" placeholder="https://www.youtube.com/watch?v=dQw4w9WgXcQ" autocomplete="off" spellcheck="false">
+        <input class="inp" id="f-url" placeholder="https://www.youtube.com/watch?v=iG9CE55wbtY" autocomplete="off" spellcheck="false">
       </label>
       <div class="prev" id="prev">
         <div class="thumb"><div class="ph">${I.play}</div></div>
@@ -1257,6 +1332,7 @@ function doMove(id, name){
 function deleteVideo(id){
   const v = findVideo(id); if(!v) return;
   if(!confirm(`‘${v.title}’을(를) 삭제할까요?\n되돌릴 수 없습니다.`)) return;
+  if(v.ytId && !dismissed.includes(v.ytId)){ dismissed.push(v.ytId); lsSet(KEY.dismissed, dismissed); }
   videos = videos.filter(x=>x.id!==id);
   liked = liked.filter(x=>x!==id);
   history = history.filter(x=>x.id!==id);
@@ -1352,7 +1428,7 @@ document.addEventListener('click', e=>{
   if(act === 'playlist'){ nav('#/p/'+encodeURIComponent(el.dataset.name)); return; }
   if(act === 'chip'){
     activeChip = el.dataset.chip;
-    if(location.hash && location.hash!=='#/' && location.hash.startsWith('#/p/')) history.replaceState(null,'','#/');
+    if(location.hash && location.hash!=='#/' && location.hash.startsWith('#/p/')) window.history.replaceState(null,'','#/');
     render(); return;
   }
   if(act === 'drawer'){ document.body.classList.toggle('drawer'); return; }
@@ -1371,17 +1447,17 @@ document.addEventListener('click', e=>{
   if(act === 'edit'){ openAdd({id}); return; }
   if(act === 'del'){ deleteVideo(id); return; }
   if(act === 'like'){ toggleLike(id); return; }
-  if(act === 'later'){
+  if(act === 'share'){
     const v = findVideo(id); if(!v) return;
-    const L = '나중에 볼 영상';
-    if(!playlists.includes(L)){ playlists.push(L); lsSet(KEY.playlists, playlists); }
-    v.category = L; lsSet(KEY.videos, videos); render(); toast('‘나중에 볼 영상’에 저장했습니다');
+    shareViaLink([v], v.category? [v.category] : P(), '공유 링크를 복사했습니다');
     return;
   }
-  if(act === 'share'){
-    const v = findVideo(id);
-    const url = location.origin + location.pathname + '#/watch/' + id;
-    copy(url).then(()=>toast('재생 링크를 복사했습니다')).catch(()=>toast('링크 복사에 실패했습니다','warn'));
+  if(act === 'share-list'){ shareViaLink(V(), P()); return; }
+  if(act === 'import-shared'){ importShared(); return; }
+  if(act === 'exit-shared'){ leaveShared(); return; }
+  if(act === 'copy-share-url'){
+    const ta = $('#share-url');
+    if(ta) copy(ta.value).then(()=>toast('공유 링크를 복사했습니다')).catch(()=>toast('복사에 실패했습니다. 링크를 길게 눌러 직접 복사해 주세요.','warn'));
     return;
   }
   if(act === 'desc-toggle'){
@@ -1409,13 +1485,20 @@ function toggleLike(id){
   lsSet(KEY.liked, liked); render();
 }
 function copy(text){
-  if(navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+  if(navigator.clipboard && window.isSecureContext){
+    return navigator.clipboard.writeText(text).catch(()=>fallbackCopy(text));
+  }
+  return fallbackCopy(text);
+}
+function fallbackCopy(text){
   return new Promise((res,rej)=>{
     const ta = document.createElement('textarea');
-    ta.value = text; ta.style.position='fixed'; ta.style.opacity='0';
+    ta.value = text; ta.setAttribute('readonly',''); ta.style.position='fixed'; ta.style.top='-1000px'; ta.style.opacity='0';
     document.body.appendChild(ta); ta.select();
-    try{ document.execCommand('copy'); res(); }catch(e){ rej(e); }
+    let ok = false;
+    try{ ok = document.execCommand('copy'); }catch(e){ ok = false; }
     ta.remove();
+    if(ok) res(); else rej(new Error('copy failed'));
   });
 }
 
@@ -1455,16 +1538,219 @@ window.addEventListener('keydown', e=>{
   if(e.key==='Enter' && e.target.classList && e.target.classList.contains('card')){ openVideo(e.target.dataset.id); }
 });
 
+/* ---------- share link (#share=...) ---------- */
+function b64urlFromBytes(bytes){
+  let bin = ''; const chunk = 0x8000;
+  for(let i=0;i<bytes.length;i+=chunk) bin += String.fromCharCode.apply(null, bytes.subarray(i, i+chunk));
+  return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function bytesFromB64url(s){
+  s = String(s||'').replace(/-/g,'+').replace(/_/g,'/');
+  while(s.length % 4) s += '=';
+  const bin = atob(s);
+  const out = new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+async function encodeShare(payload){
+  const bytes = new TextEncoder().encode(JSON.stringify(payload));
+  if(typeof CompressionStream === 'function'){
+    try{
+      const cs = new CompressionStream('gzip');
+      const w = cs.writable.getWriter();
+      w.write(bytes); w.close();
+      const buf = await new Response(cs.readable).arrayBuffer();
+      return 'z' + b64urlFromBytes(new Uint8Array(buf));
+    }catch(e){ /* fall back to plain utf8 base64url */ }
+  }
+  return 'u' + b64urlFromBytes(bytes);
+}
+async function decodeShare(token){
+  token = String(token||'');
+  const mode = token[0], body = token.slice(1);
+  if(mode !== 'z' && mode !== 'u') throw new Error('bad share');
+  let bytes = bytesFromB64url(body);
+  if(mode === 'z'){
+    if(typeof DecompressionStream !== 'function') throw new Error('no decompression');
+    const ds = new DecompressionStream('gzip');
+    const w = ds.writable.getWriter();
+    w.write(bytes); w.close();
+    bytes = new Uint8Array(await new Response(ds.readable).arrayBuffer());
+  }
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+function makeSharePayload(vids, pls){
+  return {
+    app:'MyTube', v:2, t:Date.now(),
+    p:(pls||[]).filter(x=>typeof x==='string' && x),
+    d:(vids||[]).map(v=>[v.ytId, v.type||'video', v.title||'', v.channel||'', v.category||'', v.memo||'', v.addedAt||''])
+  };
+}
+function shareFromPayload(payload){
+  if(!payload || typeof payload !== 'object' || !Array.isArray(payload.d)) return null;
+  const list = [];
+  payload.d.slice(0, 500).forEach((a, i)=>{
+    if(!Array.isArray(a)) return;
+    const ytId = String(a[0]||'');
+    if(!/^[A-Za-z0-9_-]{11}$/.test(ytId)) return;
+    const type = a[1]==='shorts' || a[1]==='live' ? a[1] : 'video';
+    const at = a[6] && !isNaN(new Date(a[6]).getTime()) ? String(a[6]) : new Date().toISOString();
+    list.push({ id:'sh'+i+'_'+ytId, ytId, type, title:String(a[2]||'제목 없음'), channel:String(a[3]||''), category:String(a[4]||''), memo:String(a[5]||''), addedAt:at });
+  });
+  const pls = [];
+  (Array.isArray(payload.p)? payload.p : []).forEach(x=>{ if(typeof x==='string' && x && !pls.includes(x)) pls.push(x); });
+  list.forEach(v=>{ if(v.category && !pls.includes(v.category)) pls.push(v.category); });
+  return { videos:list, playlists:pls, at:Number(payload.t)||Date.now() };
+}
+function activateShared(sh){
+  shared = sh;
+  try{ sessionStorage.setItem(SKEY, JSON.stringify(sh)); }catch(e){}
+}
+function sharedBannerHTML(){
+  if(!shared) return '';
+  return `<div class="share-banner" id="shareBanner">
+    <div class="sb-ico">${I.link}</div>
+    <div class="sb-txt"><b>공유된 영상 목록</b>친구가 보낸 링크의 영상 ${shared.videos.length}개를 보고 있어요. 내 목록은 그대로 유지됩니다.</div>
+    <div class="sb-btns">
+      <button class="btn primary sm" data-act="import-shared">${I.download}내 목록으로 가져오기</button>
+      <button class="btn ghost sm" data-act="exit-shared">내 목록 보기</button>
+    </div>
+  </div>`;
+}
+async function shareViaLink(vids, pls, msg){
+  try{
+    const token = await encodeShare(makeSharePayload(vids, pls));
+    const url = location.origin + location.pathname + '#share=' + token;
+    let ok = false;
+    try{ await copy(url); ok = true; }catch(e){ ok = false; }
+    if(ok) toast(msg || `공유 링크를 복사했습니다 · 영상 ${vids.length}개`);
+    else showShareModal(url, vids.length);
+  }catch(e){
+    toast('공유 링크를 만들지 못했습니다','warn');
+  }
+}
+function showShareModal(url, n){
+  openModal(`
+    <div class="modal-hd"><h2>공유 링크</h2>
+      <button class="icon-btn" data-act="close-modal" aria-label="닫기">${I.close}</button></div>
+    <div class="modal-bd">
+      <p class="hint" style="margin:0 0 12px">아래 링크를 복사해서 친구에게 보내면, 친구 화면에 이 영상 ${n}개가 그대로 열립니다.</p>
+      <label class="field"><span>공유 링크 <em>영상 ${n}개</em></span>
+        <textarea class="inp" id="share-url" readonly rows="4" style="word-break:break-all;font-size:12.5px">${esc(url)}</textarea></label>
+    </div>
+    <div class="modal-ft">
+      <button class="btn ghost" data-act="close-modal">닫기</button>
+      <button class="btn primary" data-act="copy-share-url">${I.link}복사</button>
+    </div>`);
+  const ta = $('#share-url'); if(ta){ ta.focus(); ta.select(); }
+}
+function importShared(){
+  if(!shared) return;
+  const ownYt = new Set(videos.map(v=>v.ytId));
+  const sharedYt = new Set(shared.videos.map(v=>v.ytId));
+  let added = 0;
+  shared.videos.forEach(sv=>{
+    if(!ownYt.has(sv.ytId)){
+      videos.unshift({ id:uid(), ytId:sv.ytId, type:sv.type, title:sv.title, channel:sv.channel, category:sv.category, memo:sv.memo, addedAt:sv.addedAt });
+      ownYt.add(sv.ytId); added++;
+    }
+  });
+  const merged = [...playlists];
+  [...shared.playlists, ...shared.videos.map(v=>v.category)].forEach(p=>{ if(p && !merged.includes(p)) merged.push(p); });
+  playlists = merged;
+  dismissed = dismissed.filter(yt=> !sharedYt.has(yt));
+  lsSet(KEY.videos, videos); lsSet(KEY.playlists, playlists); lsSet(KEY.dismissed, dismissed);
+  shared = null; activeChip = '전체';
+  try{ sessionStorage.removeItem(SKEY); }catch(e){}
+  window.history.replaceState(null, '', location.pathname + location.search + '#/');
+  render();
+  toast(added? `내 목록에 ${added}개 영상을 가져왔습니다` : '이미 내 목록에 있는 영상입니다');
+  loadDefaultVideos();
+}
+function leaveShared(){
+  shared = null; activeChip = '전체';
+  try{ sessionStorage.removeItem(SKEY); }catch(e){}
+  window.history.replaceState(null, '', location.pathname + location.search + '#/');
+  render();
+  loadDefaultVideos();
+}
+async function handleShareFromHash(){
+  const raw = location.hash.slice('#share='.length);
+  try{
+    const payload = await decodeShare(decodeURIComponent(raw));
+    const sh = shareFromPayload(payload);
+    if(!sh) throw new Error('invalid share payload');
+    activateShared(sh);
+    activeChip = '전체';
+    window.history.replaceState(null, '', location.pathname + location.search + '#/');
+    render();
+    toast(`공유된 영상 ${sh.videos.length}개를 불러왔습니다`);
+  }catch(e){
+    window.history.replaceState(null, '', location.pathname + location.search + '#/');
+    render();
+    toast('공유 링크를 읽을 수 없습니다','warn');
+  }
+}
+
+/* ---------- default shared list (videos.json) ---------- */
+let defaultVideosLoaded = false;
+async function loadDefaultVideos(){
+  if(defaultVideosLoaded || shared) return;
+  defaultVideosLoaded = true;
+  let data;
+  try{
+    const res = await fetch('./videos.json', {cache:'no-store'});
+    if(!res.ok) return;
+    data = await res.json();
+  }catch(e){ return; }
+  if(!data || !Array.isArray(data.videos)) return;
+  let changed = false;
+  const have = new Set(videos.map(v=>v.ytId));
+  data.videos.forEach(dv=>{
+    if(!dv || typeof dv.ytId !== 'string' || !/^[A-Za-z0-9_-]{11}$/.test(dv.ytId)) return;
+    if(have.has(dv.ytId) || dismissed.includes(dv.ytId)) return;
+    videos.push({
+      id: uid(), ytId: dv.ytId, type: dv.type==='shorts'||dv.type==='live'? dv.type : 'video',
+      title: String(dv.title||''), channel: String(dv.channel||''), category: String(dv.category||''),
+      memo: String(dv.memo||''), addedAt: dv.addedAt && !isNaN(new Date(dv.addedAt).getTime()) ? String(dv.addedAt) : new Date().toISOString()
+    });
+    have.add(dv.ytId); changed = true;
+  });
+  if(Array.isArray(data.playlists)){
+    data.playlists.forEach(p=>{ if(typeof p==='string' && p && !playlists.includes(p)){ playlists.push(p); changed = true; } });
+  }
+  if(changed){
+    lsSet(KEY.videos, videos); lsSet(KEY.playlists, playlists);
+    if(!shared) render();
+  }
+}
+
 /* ---------- init ---------- */
 applyTheme(theme);
 $('#qClear').classList.toggle('show', !!query);
-window.addEventListener('hashchange', render);
-render();
+window.addEventListener('hashchange', ()=>{
+  if(location.hash.startsWith('#share=')) handleShareFromHash();
+  else render();
+});
+(async function boot(){
+  if(location.hash.startsWith('#share=')){
+    await handleShareFromHash();
+    return;
+  }
+  try{
+    const raw = sessionStorage.getItem(SKEY);
+    if(raw){ const sh = shareFromPayload(JSON.parse(raw)); if(sh) shared = sh; }
+  }catch(e){}
+  render();
+  if(!shared) loadDefaultVideos();
+})();
 
 /* expose a tiny API for smoke tests / debugging */
 window.MyTube = {
-  get videos(){ return videos; },
-  get playlists(){ return playlists; },
+  get videos(){ return V(); },
+  get playlists(){ return P(); },
+  get ownVideos(){ return videos; },
+  get shared(){ return shared; },
   get liked(){ return liked; },
   get history(){ return history; },
   storageKeys: KEY
