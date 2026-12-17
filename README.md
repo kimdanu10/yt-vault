@@ -34,10 +34,19 @@
 - 관리자 모드에서는 이 화면의 각 행에 **`⋮`**(이름 변경 · 비우기 · 삭제)와 상단 **`새 재생목록`** 버튼이 나타납니다. 사이드바 `⋮`, 상단 재생목록 칩의 `⋮`에서도 같은 메뉴를 쓸 수 있습니다.
 - 세부 리스트 바의 **`추가` · `관리`** 버튼은 `리스트` 라벨 바로 옆에 고정되어 있어 모바일에서 가로 스크롤을 끝까지 밀지 않아도 보입니다. 리스트 칩 안의 작은 `⋮`로 바로 **이름 변경 · 삭제**(오타 수정)를 할 수 있습니다.
 
+## 영상 길이 표시
+
+- 유튜브와 똑같이 각 영상 카드 썸네일 **우측 하단**에 길이 배지가 붙습니다(`12:34`, 1시간 이상은 `1:02:05`). 타입 배지(YouTube/Shorts/LIVE)는 겹치지 않게 좌측 하단으로 옮겼습니다.
+- 홈·재생목록·세부 리스트·검색·즐겨찾기·시청 기록·시청 화면의 '다음 영상' 레일·영상 추가 미리보기 등 썸네일이 나오는 모든 곳에 표시됩니다.
+- **어디서 오나**: ① `durations.json` — 저장소에 미리 조회해 둔 길이(기존 영상 30개) ② 공유 DB `moonil_videos.duration_seconds`(초) ③ 각 브라우저의 자동 조회 결과 `localStorage`(`moonil_durations_v1`).
+- **자동 조회**: 길이를 모르는 영상(새로 추가한 영상, 친구가 새로 넣은 영상 등)은 API 키 없이 유튜브 공식 **IFrame Player API**(`YT.Player.getDuration()`)로 화면 뒤에서 하나씩 조회해 채웁니다. 임베드가 막힌 영상(error 150)은 배지 없이 넘어가고 다음 영상을 계속 조회합니다. 화면을 막지 않으며, 한 번 조회한 길이는 `localStorage`에 캐시됩니다.
+- **모든 기기 동기화 (선택)**: Supabase `moonil_videos`에 `duration_seconds integer not null default 0` 컬럼이 있으면, 조회한 길이를 DB에 자동 저장(`PATCH`)하고 2.5초 폴링으로 모든 기기에 반영합니다. 컬럼이 아직 없으면 DB에는 쓰지 않고 이 기기 캐시·`durations.json`만으로 표시하므로 오류가 나지 않습니다. 컬럼을 나중에 추가하면 자동으로 감지해 이미 알고 있는 길이를 DB에 채워 넣습니다.
+
 ## 조회수와 댓글
 
 - 영상을 열 때(`openVideo`) `moonil_videos.view_count`가 +1됩니다. 화면에는 즉시 반영되고, 공유 DB에는 최신 값을 읽어 +1 한 뒤 `PATCH`합니다. 홈 카드 메타와 시청 화면 제목 아래에 `조회수 N회`로 보입니다.
-- 댓글은 `moonil_comments` 테이블(`id`, `video_id`, `author`, `author_id`, `is_admin`, `is_pinned`, `content`, `created_at`)에 저장되고, 시청 화면에서 2.5초마다 다시 읽어 다른 기기의 새 댓글을 반영합니다.
+- **카드 댓글 수**: 모든 영상 카드 메타 라인에 `조회수 N회 · 댓글 N개`가 표시됩니다(댓글이 없어도 `댓글 0개`). 공유 DB `moonil_comments`를 2.5초마다 함께 읽어 센 값이라 다른 기기에서 댓글을 달거나 지우면 새로고침 없이 카드 댓글 수도 갱신됩니다. 댓글 테이블이 없는 구 스키마에서는 이 기기의 댓글 목록에서 셉니다.
+- 댓글은 `moonil_comments` 테이블(`id`, `video_id`, `author`, `author_id`, `is_admin`, `is_pinned`, `content`, `created_at`)에 저장되고, 시청 화면에서 2.5초마다 다시 읽어 다른 기기의 새 댓글을 반영합니다. 시청 화면 댓글 헤더(`댓글 N개`)도 등록·삭제·폴링 때마다 함께 갱신됩니다.
 - **댓글 내용 수정**: **본인 댓글만** 가능합니다(관리자도 남의 댓글 내용은 수정할 수 없음). 댓글 카드의 **수정**을 누르면 내용을 고쳐 저장합니다. 저장 즉시 로컬 목록과 Supabase `moonil_comments`(`PATCH ?id=eq.{id}`, `{ content }`)에 반영됩니다.
 - **댓글 고정 (관리자 전용)**: 관리자 모드에서 모든 댓글에 `고정`/`고정 해제` 버튼이 나타납니다. 고정한 댓글은 그 영상의 다른 고정 댓글을 자동으로 해제하고 **영상당 1개**만 고정되며(`is_pinned`), 댓글 목록 **최상단**에 정렬되고 `📌 고정됨` 배지가 붙습니다.
 - **댓글 삭제**: 일반 유저는 본인 댓글만, 관리자는 author_id가 다른 남의 댓글까지 모두 삭제할 수 있습니다. 로컬 목록과 Supabase `moonil_comments`에서 함께 지워집니다.
@@ -82,10 +91,11 @@ const SUPABASE_ANON_KEY = "";  // 예: "eyJhbGciOiJIUzI1NiIsInR5cCI6..."
 
 1. <https://supabase.com> 에서 프로젝트를 하나 만든다.
 2. Supabase 대시보드 → **SQL Editor** 에서 [`supabase_schema.sql`](supabase_schema.sql) 내용을 그대로 붙여넣고 실행한다. (멱등이라 이미 만든 프로젝트에서 다시 실행해도 안전)
-   - `moonil_videos` (영상, `list_name`·`view_count` 포함), `moonil_playlists` (재생목록), `moonil_lists` (재생목록별 세부 리스트), `moonil_comments` (댓글, `author_id`·`is_admin`·`is_pinned` 포함) 테이블과 공개 접근(RLS) 정책, 기본 재생목록 4개가 만들어진다.
+   - `moonil_videos` (영상, `list_name`·`view_count`·`duration_seconds` 포함), `moonil_playlists` (재생목록), `moonil_lists` (재생목록별 세부 리스트), `moonil_comments` (댓글, `author_id`·`is_admin`·`is_pinned` 포함) 테이블과 공개 접근(RLS) 정책, 기본 재생목록 4개가 만들어진다.
    - 이미 만들어 둔 프로젝트라면 아래 추가 SQL만 실행해도 된다.
      ```sql
      alter table public.moonil_videos add column if not exists view_count integer not null default 0;
+     alter table public.moonil_videos add column if not exists duration_seconds integer not null default 0;
      create table if not exists public.moonil_comments (
        id text primary key, video_id text not null,
        author text not null default '' check (char_length(author) <= 60),
@@ -120,6 +130,8 @@ const SUPABASE_ANON_KEY = "";  // 예: "eyJhbGciOiJIUzI1NiIsInR5cCI6..."
 
 - 유튜브와 같은 레이아웃: 헤더 검색, 좌측 사이드바, 카테고리 칩, 16:9 카드 그리드, 재생 화면 + 우측 다음 영상
 - 조회수(카드 메타·시청 화면 제목 아래 `조회수 N회`, 영상을 열 때 +1)
+- 카드 댓글 수(`댓글 N개` — 0개도 표시, 2.5초 폴링으로 실시간 갱신)
+- 영상 길이 배지(`12:34` / `1:02:05`, 썸네일 우측 하단) — `durations.json` 사전 + YouTube IFrame API 자동 조회 + `localStorage` 캐시 + (컬럼이 있으면) Supabase `duration_seconds` 동기화
 - 댓글: 기기별 랜덤 한글 닉네임, 원형 아바타(닉네임 첫 글자·색), 상대 시각, 내용 수정(본인만), 삭제(본인·관리자), 닉네임 수정(본인·관리자, 같은 `author_id` 모든 댓글 일괄 반영), 고정(관리자, 영상당 1개·최상단·`📌 고정됨`), 2.5초 폴링 동기화
 - 관리자 댓글은 노란 `관리자` 배지 + 닉네임으로 표시
 - 하단 `재생목록` 탭(`#/playlists`)에서 재생목록별 영상·리스트 수 확인과 관리자 모드 `⋮` 관리
@@ -136,7 +148,7 @@ const SUPABASE_ANON_KEY = "";  // 예: "eyJhbGciOiJIUzI1NiIsInR5cCI6..."
 
 | 저장소 | 키 | 내용 |
 | --- | --- | --- |
-| 공유 DB | `moonil_videos` | 영상 (제목·채널·재생목록 `category`·리스트 `list_name`·메모·조회수 `view_count`) |
+| 공유 DB | `moonil_videos` | 영상 (제목·채널·재생목록 `category`·리스트 `list_name`·메모·조회수 `view_count`·길이 `duration_seconds`(초, 선택 컬럼)) |
 | 공유 DB | `moonil_playlists` | 재생목록 이름과 순서 |
 | 공유 DB | `moonil_lists` | 재생목록별 세부 리스트 이름과 순서 |
 | 공유 DB | `moonil_comments` | 댓글 (`video_id`, `author`, `author_id`, `is_admin`, `is_pinned`, `content`, `created_at`) |
@@ -144,6 +156,8 @@ const SUPABASE_ANON_KEY = "";  // 예: "eyJhbGciOiJIUzI1NiIsInR5cCI6..."
 | localStorage | `moonil_guest_id_v1` | 이 기기의 `author_id` |
 | localStorage | `moonil_admin_v1` | 관리자 모드 켜짐/꺼짐 |
 | localStorage | `moonil_comments_local_v1` | 댓글 로컬 캐시(공유 DB 미연결/미생성 시 저장소) |
+| localStorage | `moonil_durations_v1` | 이 브라우저가 조회한 영상 길이 캐시 (`{ ytId: 초 }`) |
+| `durations.json` | — | 미리 조회해 둔 영상 길이 (`{ "durations": { ytId: 초 } }`) |
 | localStorage | `yt_vault_videos_v1` | 내가 저장한 영상 (`listName` 포함) |
 | localStorage | `yt_vault_playlists_v1` | 내 재생목록 이름 |
 | localStorage | `yt_vault_lists_v1` | 재생목록별 세부 리스트 (`{ "공부": ["1단원"] }`) |
@@ -157,4 +171,10 @@ const SUPABASE_ANON_KEY = "";  // 예: "eyJhbGciOiJIUzI1NiIsInR5cCI6..."
 
 ## 배포
 
-GitHub Pages — `main` 브랜치 루트를 그대로 올리면 됩니다. (`index.html`, `logo.jpg`, `videos.json`, `supabase_schema.sql`, `.nojekyll`)
+GitHub Pages — `main` 브랜치 루트를 그대로 올리면 됩니다. (`index.html`, `logo.jpg`, `videos.json`, `durations.json`, `supabase_schema.sql`, `.nojekyll`)
+
+## 모바일 레이아웃
+
+- 상단 헤더의 실제 높이를 JS가 `--hdr-h`로 반영하므로, 모바일 2줄 헤더에서도 재생목록 칩 바·세부 리스트 바·드로어 사이드바·본문 여백이 헤더에 틈 없이 붙습니다.
+- 재생목록 칩 바와 세부 리스트 바는 `.topbars` 한 덩어리로 헤더 바로 아래에 고정되어, 아래로 스크롤해도 리스트 선택 칩이 사라지지 않습니다.
+- 모바일(≤640px)에서는 세부 리스트 칩이 줄바꿈되어 가로로 잘리지 않고 모두 보입니다(데스크톱은 한 줄 유지).

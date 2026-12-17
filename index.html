@@ -111,7 +111,7 @@ html[data-theme="light"] .brand-logo{box-shadow:0 0 0 1px rgba(0,0,0,.12)}
 
 /* ============ sidebar ============ */
 .side{
-  position:fixed; top:var(--hdr); left:0; bottom:0; width:var(--rail); z-index:55;
+  position:fixed; top:var(--hdr-h, var(--hdr)); left:0; bottom:0; width:var(--rail); z-index:55;
   overflow-y:auto; overflow-x:hidden; padding:12px 12px 32px; background:var(--bg);
   scrollbar-width:thin;
 }
@@ -144,7 +144,7 @@ html[data-theme="light"] .brand-logo{box-shadow:0 0 0 1px rgba(0,0,0,.12)}
 
 /* ============ layout ============ */
 .main{
-  margin-left:var(--rail); padding:calc(var(--hdr) + 12px) 24px 64px; min-height:100vh;
+  margin-left:var(--rail); padding:calc(var(--hdr-h, var(--hdr)) + 12px) 24px 64px; min-height:100vh;
 }
 .main.wide{margin-left:0}
 .scrim{
@@ -154,9 +154,12 @@ html[data-theme="light"] .brand-logo{box-shadow:0 0 0 1px rgba(0,0,0,.12)}
 body.drawer .scrim{opacity:1;pointer-events:auto}
 
 /* ============ chips ============ */
+/* 재생목록 칩 바 + 세부 리스트 바를 한 덩어리로 헤더 바로 아래에 붙여 고정 (실제 헤더 높이 --hdr-h 기준) */
+.topbars{
+  position:sticky; top:var(--hdr-h, var(--hdr)); z-index:20; background:var(--bg);
+}
 .chips{
   display:flex;gap:10px;overflow-x:auto;padding:2px 0 14px;scrollbar-width:none;
-  position:sticky;top:var(--hdr);background:var(--bg);z-index:20;
 }
 .chips::-webkit-scrollbar{display:none}
 .chip{
@@ -221,13 +224,20 @@ html[data-theme="light"] .thumb .ph{background:linear-gradient(135deg,#eceef4,#d
 .thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .25s}
 .card:hover .thumb img{transform:scale(1.035)}
 .thumb .badge{
-  position:absolute;right:8px;bottom:8px;display:flex;align-items:center;gap:4px;
+  position:absolute;left:8px;bottom:8px;display:flex;align-items:center;gap:4px;
   background:rgba(0,0,0,.78);color:#fff;font-size:11.5px;font-weight:600;border-radius:5px;
   padding:2px 5px;line-height:1.5;letter-spacing:.2px;backdrop-filter:blur(2px);
 }
 .thumb .badge svg{width:13px;height:13px}
 .thumb .badge.short{background:var(--brand)}
 .thumb .badge.live{background:#cc0000}
+.thumb .dur{
+  position:absolute;right:6px;bottom:6px;display:block;background:rgba(0,0,0,.82);color:#fff;
+  font-size:11.5px;font-weight:600;line-height:1.45;letter-spacing:.2px;border-radius:4px;
+  padding:1px 5px;font-variant-numeric:tabular-nums;backdrop-filter:blur(2px);white-space:nowrap;pointer-events:none;
+}
+.rail-item .thumb .dur,.hrow .thumb .dur{right:5px;bottom:5px;font-size:10.5px;padding:0 4px}
+.prev .thumb .dur{right:4px;bottom:4px;font-size:10.5px;padding:0 4px}
 .thumb .q{
   position:absolute;left:8px;top:8px;display:flex;align-items:center;gap:5px;
   background:rgba(0,0,0,.72);color:#fff;font-size:12px;font-weight:500;border-radius:16px;
@@ -262,6 +272,7 @@ html[data-theme="light"] .thumb .ph{background:linear-gradient(135deg,#eceef4,#d
 /* ============ section header ============ */
 .sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:6px 0 18px;flex-wrap:wrap}
 .sec-head h1{margin:0;font-size:22px;font-weight:700;letter-spacing:-.4px;display:flex;align-items:center;gap:10px}
+.sec-head h1 > svg{width:22px;height:22px;flex:0 0 auto}
 .sec-head .sub{color:var(--text-2);font-size:13px;margin-top:2px}
 .sec-head .tools{display:flex;gap:8px}
 .btn{
@@ -503,7 +514,7 @@ html[data-theme="dark"] .prev{background:#161616}
   .btn.share-sm{display:inline-flex}
   .bnav{display:block}
   .fab{display:grid}
-  .chips{top:calc(var(--hdr) + 48px);padding-bottom:12px}
+  .chips{padding-bottom:12px}
   .grid{grid-template-columns:1fr;gap:22px}
   .sec-head h1{font-size:19px}
   .toasts{left:12px;right:12px;bottom:72px}
@@ -514,9 +525,12 @@ html[data-theme="dark"] .prev{background:#161616}
   .searchbar{order:5;flex-basis:100%;padding:0;margin-top:4px}
   .searchbox{height:40px;max-width:none}
   .hdr-actions{margin-left:auto}
-  .side{top:104px}
-  .main{padding-top:112px}
-  .chips{top:104px}
+  .side{top:var(--hdr-h, var(--hdr))}
+  .main{padding-top:calc(var(--hdr-h, var(--hdr)) + 8px)}
+  /* 모바일: 세부 리스트가 잘리거나 스크롤에 밀려 사라지지 않게 줄바꿈으로 모두 표시 */
+  .subbar{flex-wrap:wrap;overflow-x:visible;row-gap:6px}
+  .subbar-left{position:static}
+  .prev .thumb .badge{display:none}
   .grid{grid-template-columns:1fr}
   .card-title{font-size:14px}
   .player{border-radius:0;margin:0 -16px;aspect-ratio:16/9}
@@ -768,7 +782,8 @@ const KEY = {
   guestNick:'moonil_guest_nick_v1',
   guestId:'moonil_guest_id_v1',
   admin:'moonil_admin_v1',
-  comments:'moonil_comments_local_v1'
+  comments:'moonil_comments_local_v1',
+  durations:'moonil_durations_v1'
 };
 const SKEY = 'yt_share_session_v2';
 const $ = (s,r=document)=>r.querySelector(s);
@@ -851,6 +866,14 @@ let dismissed = lsGet(KEY.dismissed, []);
 if(!Array.isArray(dismissed)) dismissed = [];
 let theme = lsGet(KEY.theme, 'dark');
 
+/* 영상 길이(초): durations.json 사전 + 이 기기 캐시 + 공유 DB(moonil_videos.duration_seconds) */
+let durationSeed = {};
+let durationCache = lsGet(KEY.durations, {});
+if(!durationCache || typeof durationCache !== 'object' || Array.isArray(durationCache)) durationCache = {};
+Object.keys(durationCache).forEach(k=>{ const n = Math.round(Number(durationCache[k])||0); if(n > 0) durationCache[k] = n; else delete durationCache[k]; });
+/* 영상별 댓글 수 (공유 DB 폴링 때 갱신, 없으면 이 기기의 댓글 목록에서 센다) */
+let commentCounts = {};
+
 /* ---------- guest identity / random nickname / admin mode / comments ---------- */
 const NICK_ADJ = ['졸린','용감한','느긋한','똑똑한','조용한','명랑한','수줍은','씩씩한','귀여운','날렵한','영리한','온순한','유쾌한','차분한','다정한','엉뚱한','부지런한','게으른','대담한','상냥한','반짝이는','포근한','신비한','활발한','얌전한','힘찬','고요한','새침한','든든한','재빠른'];
 const NICK_ANIMAL = ['나무늘보','수달','판다','부엉이','고양이','강아지','토끼','여우','다람쥐','고슴도치','펭귄','돌고래','고래','사자','호랑이','코알라','캥거루','햄스터','앵무새','거북이','미어캣','라쿤','알파카','사슴','곰','늑대','두루미','청솔모','박쥐','해마'];
@@ -917,6 +940,31 @@ function fmtDate(iso){
   return `${d.getFullYear()}. ${d.getMonth()+1}. ${d.getDate()}.`;
 }
 function thumbUrl(id){ return `https://i.ytimg.com/vi/${id}/hqdefault.jpg`; }
+/* 영상 길이: 초 → 유튜브 표기 (12:34, 1:02:05) */
+function fmtDuration(sec){
+  const n = Math.round(Number(sec) || 0);
+  if(!(n > 0)) return '';
+  const h = Math.floor(n/3600), m = Math.floor((n%3600)/60), s = n%60;
+  const pad = x => String(x).padStart(2,'0');
+  return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`;
+}
+function durOf(v){
+  if(!v) return 0;
+  const own = Math.round(Number(v.durationSec) || 0);
+  if(own > 0) return own;
+  const cached = Math.round(Number(durationCache[v.ytId]) || 0);
+  if(cached > 0) return cached;
+  const seed = Math.round(Number(durationSeed[v.ytId]) || 0);
+  return seed > 0 ? seed : 0;
+}
+function durMarkup(v){
+  const d = fmtDuration(durOf(v));
+  return d ? `<span class="dur" aria-label="영상 길이 ${d}">${d}</span>` : '';
+}
+function commentCountOf(videoId){
+  if(Object.prototype.hasOwnProperty.call(commentCounts, videoId)) return Number(commentCounts[videoId]) || 0;
+  return comments.filter(c=> c && c.videoId === videoId).length;
+}
 function ytUrl(v){
   const b = 'https://www.youtube.com/';
   if(v.type === 'shorts') return b+'shorts/'+v.ytId;
@@ -943,6 +991,7 @@ function thumbMarkup(v, cls){
     <div class="ph">${I.play}</div>
     <img src="${thumbUrl(v.ytId)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">
     ${badge}
+    ${durMarkup(v)}
   </div>`;
 }
 
@@ -1068,6 +1117,7 @@ function cardHTML(v){
           ${v.category? `<span class="card-cat">${I.folder}${esc(v.category)}</span>${v.listName? `<span class="sep">›</span><span class="card-list">${esc(v.listName)}</span>`:''}<span class="sep">·</span>`:''}
           <span>${esc(fmtDate(v.addedAt))}</span>
           <span class="sep">·</span><span class="card-views">조회수 ${fmtViews(v.viewCount)}회</span>
+          <span class="sep">·</span><span class="card-comments">댓글 ${fmtViews(commentCountOf(v.id))}개</span>
         </div>
       </div>
       ${canEdit ? `<button class="icon-btn card-more" data-act="card-menu" data-id="${v.id}" aria-label="더보기">${I.more}</button>` : ''}
@@ -1156,7 +1206,8 @@ function renderHome(){
           : emptyHTML('이 리스트에 영상이 없어요', '아직 이 리스트에 등록된 영상이 없습니다.'))
         : emptyHTML('아직 저장한 영상이 없어요', '유튜브 링크를 붙여넣으면 썸네일이 자동으로 들어옵니다.', canEdit ? '첫 영상 추가' : '', 'open-add')));
 
-  return `<div class="chips" id="chips">
+  return `<div class="topbars" id="topbars">
+    <div class="chips" id="chips">
       ${chips.map(c=>{
         if(canEdit && PP.includes(c) && c !== '전체'){
           return `<span class="chip chip-split ${activeChip===c?'on':''}">
@@ -1169,6 +1220,7 @@ function renderHome(){
       ${canEdit ? `<button class="chip add-chip" data-act="new-playlist" type="button">${I.plus}재생목록</button>` : ''}
     </div>
     ${subbar}
+    </div>
     ${head}
     ${list.length? `<div class="grid">${list.map(cardHTML).join('')}</div>` : empty}`;
 }
@@ -1371,6 +1423,7 @@ function render(){
   if(r.view === 'watch'){
     document.title = (V().find(v=>v.id===r.id)?.title || '영상') + ' — MOONIL';
   } else document.title = 'MOONIL';
+  setTimeout(kickDurationResolver, 0);
 }
 
 /* ---------- actions ---------- */
@@ -1517,7 +1570,7 @@ function openAdd(prefill){
     }
     prev.classList.remove('err');
     prev.innerHTML = `<div class="thumb"><div class="ph">${I.play}</div>
-        <img src="${thumbUrl(parsed.id)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()"></div>
+        <img src="${thumbUrl(parsed.id)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">${durMarkup({ytId: parsed.id})}</div>
       <div class="info">
         <div class="t" id="pvTitle">${meta? esc(meta.title) : (fetching? '<span class="spin"></span> 제목을 불러오는 중…' : '제목을 불러오지 못했습니다. 직접 입력해 주세요.')}</div>
         <div class="s">${parsed.type==='shorts'?'Shorts':(parsed.type==='live'?'라이브':'YouTube 동영상')} · ID ${esc(parsed.id)}</div>
@@ -2055,6 +2108,7 @@ function updateCommentsUI(videoId){
   const vid = videoId || currentWatchId();
   if(!vid || !$('#comments')) return;
   const list = commentsFor(vid);
+  commentCounts[vid] = list.length;
   const cnt = $('#cmCount'); if(cnt) cnt.textContent = `댓글 ${list.length}개`;
   const me = $('#cmMe');
   if(me){
@@ -2130,6 +2184,7 @@ async function loadComments(videoId){
   const sig = JSON.stringify(merged.map(c=>[c.id, c.author, c.authorId, c.isAdmin, c.content, c.createdAt, !!c._pending, !!c.isPinned]));
   const others = comments.filter(c=> c.videoId !== videoId);
   comments = [...others, ...merged];
+  commentCounts[videoId] = merged.length;
   lsSet(KEY.comments, comments.slice(0, 2000));
   const nickChanged = syncGuestNickFromComments(server.concat(keepPending));   // 다른 기기·관리자가 바꾼 내 닉네임 반영
   if(nickChanged) cmFp = '';
@@ -2883,7 +2938,7 @@ const CLOUD_CFG = (function(){
 const cloud = {
   url: CLOUD_CFG.url, key: CLOUD_CFG.key,
   active: false, fp: '', timer: null, pending: 0, pulling: false, chain: null,
-  hasViewCount: false, commentsTable: null, commentsCheckedAt: 0, hasPinCol: null, mutSeq: 0,
+  hasViewCount: false, hasDurationCol: false, durBackfillBusy: false, commentsTable: null, commentsCheckedAt: 0, hasPinCol: null, mutSeq: 0,
   gonePl: {}, goneVid: {},
   get enabled(){ return !!(this.url && this.key); }
 };
@@ -2915,7 +2970,8 @@ function cloudRowToVideo(r){
     category: String(r.category || ''), listName: String(r.list_name || ''),
     memo: String(r.memo || ''),
     addedAt: r.added_at && !isNaN(new Date(r.added_at).getTime()) ? String(r.added_at) : new Date().toISOString(),
-    viewCount: Number(r.view_count) || 0
+    viewCount: Number(r.view_count) || 0,
+    durationSec: Math.max(0, Math.round(Number(r.duration_seconds) || 0))
   };
 }
 function cloudVideoToRow(v){
@@ -2926,13 +2982,17 @@ function cloudVideoToRow(v){
   };
 }
 async function cloudFetchAll(){
-  const [vr, pr, lr] = await Promise.all([
+  const [vr, pr, lr, cr] = await Promise.all([
     rest('moonil_videos?select=*&order=added_at.desc,id.asc&limit=1000'),
     rest('moonil_playlists?select=name,position&order=position.asc,name.asc&limit=200'),
-    rest('moonil_lists?select=playlist,name,position&order=position.asc,name.asc&limit=1000')
+    rest('moonil_lists?select=playlist,name,position&order=position.asc,name.asc&limit=1000'),
+    rest('moonil_comments?select=video_id&limit=5000').catch(()=>null)   // 댓글 테이블이 없어도 나머지는 정상 동작
   ]);
   const vrows = Array.isArray(vr) ? vr : [];
-  if(vrows.length) cloud.hasViewCount = Object.prototype.hasOwnProperty.call(vrows[0], 'view_count');
+  if(vrows.length){
+    cloud.hasViewCount = Object.prototype.hasOwnProperty.call(vrows[0], 'view_count');
+    cloud.hasDurationCol = Object.prototype.hasOwnProperty.call(vrows[0], 'duration_seconds');
+  }
   const vids = vrows
     .filter(r=> r && /^[A-Za-z0-9_-]{11}$/.test(String(r.yt_id || '')))
     .map(cloudRowToVideo);
@@ -2945,7 +3005,13 @@ async function cloudFetchAll(){
     if(!listMap[pl]) listMap[pl] = [];
     if(!listMap[pl].includes(nm)) listMap[pl].push(nm);
   });
-  return { videos: vids, playlists: pls, lists: listMap };
+  /* 영상별 댓글 수 (카드 메타 표시용) — 댓글 테이블이 없거나 실패하면 null → 기존 값 유지 */
+  let counts = null;
+  if(Array.isArray(cr)){
+    counts = {};
+    cr.forEach(r=>{ const vid = String((r && r.video_id) || ''); if(vid) counts[vid] = (counts[vid] || 0) + 1; });
+  }
+  return { videos: vids, playlists: pls, lists: listMap, commentCounts: counts };
 }
 function preserveLocalViews(data){
   if(cloud.hasViewCount) return;
@@ -2954,9 +3020,10 @@ function preserveLocalViews(data){
 }
 function cloudFingerprint(data){
   return JSON.stringify({
-    v: (data.videos||[]).map(v=>[v.id, v.ytId, v.type, v.title, v.channel, v.category, v.listName||'', v.memo, v.addedAt, cloud.hasViewCount ? (Number(v.viewCount)||0) : 0]),
+    v: (data.videos||[]).map(v=>[v.id, v.ytId, v.type, v.title, v.channel, v.category, v.listName||'', v.memo, v.addedAt, cloud.hasViewCount ? (Number(v.viewCount)||0) : 0, cloud.hasDurationCol ? (Math.round(Number(v.durationSec)||0)) : 0]),
     p: data.playlists||[],
-    l: data.lists||{}
+    l: data.lists||{},
+    c: data.commentCounts || commentCounts || {}
   });
 }
 async function cloudUpsertVideo(v){
@@ -2964,6 +3031,7 @@ async function cloudUpsertVideo(v){
     method:'POST', headers:{'Prefer':'resolution=merge-duplicates,return=representation'}, body: cloudVideoToRow(v)
   });
   if(Array.isArray(rows) && rows.length && Object.prototype.hasOwnProperty.call(rows[0], 'view_count')) cloud.hasViewCount = true;
+  if(Array.isArray(rows) && rows.length && Object.prototype.hasOwnProperty.call(rows[0], 'duration_seconds')) cloud.hasDurationCol = true;
 }
 function cloudBumpView(id){
   if(!cloud.enabled || shared) return;
@@ -3091,6 +3159,9 @@ async function cloudPull(){
     preserveLocalViews(data);
     videos = data.videos; playlists = data.playlists; lists = data.lists || {};
     lsSet(KEY.videos, videos); lsSet(KEY.playlists, playlists); lsSet(KEY.lists, lists);
+    if(data.commentCounts) commentCounts = data.commentCounts;
+    mergeCloudDurations(videos);
+    backfillCloudDurations();
       if(location.hash.startsWith('#/watch/')){
       const wid = decodeURIComponent(location.hash.split('/')[2] || '');
       if(wid && findVideo(wid)){
@@ -3140,6 +3211,9 @@ async function cloudInit(){
     preserveLocalViews(data);
     videos = data.videos; playlists = data.playlists; lists = data.lists || {};
     lsSet(KEY.videos, videos); lsSet(KEY.playlists, playlists); lsSet(KEY.lists, lists);
+    if(data.commentCounts) commentCounts = data.commentCounts;
+    mergeCloudDurations(videos);
+    backfillCloudDurations();
     render();
     cloudStartPolling();
     applyShareLabels();
@@ -3156,9 +3230,216 @@ function cloudRefreshAfterShared(){
   } else loadDefaultVideos();
 }
 
+/* ---------- 영상 길이: 미리 계산 목록 + YouTube IFrame API 자동 조회 ---------- */
+const durResolve = { apiPromise: null, running: false, tried: {}, failed: {}, host: null, total: 0, booted: false, seedLoaded: false, seedPromise: null, waitingSeed: false };
+const DUR_MAX_PER_LOAD = 30;
+
+function loadDurationSeed(){
+  return fetch('durations.json', { cache: 'no-store' })
+    .then(r=> r.ok ? r.json() : null)
+    .then(j=>{
+      const m = j && (j.durations || j);
+      if(m && typeof m === 'object' && !Array.isArray(m)){
+        Object.keys(m).forEach(k=>{
+          const n = Math.round(Number(m[k]) || 0);
+          if(/^[A-Za-z0-9_-]{11}$/.test(k) && n > 0) durationSeed[k] = n;
+        });
+      }
+    })
+    .catch(()=>{})
+    .then(()=>{ durResolve.seedLoaded = true; if(durResolve.booted) refreshDurationUI(); });
+}
+function mergeCloudDurations(list){
+  let changed = false;
+  (list || []).forEach(v=>{
+    const d = Math.round(Number(v && v.durationSec) || 0);
+    if(d > 0 && Number(durationCache[v.ytId]) !== d){ durationCache[v.ytId] = d; changed = true; }
+  });
+  if(changed) lsSet(KEY.durations, durationCache);
+}
+async function cloudPatchDuration(id, sec){
+  await rest('moonil_videos?id=eq.' + encodeURIComponent(id), {
+    method:'PATCH', headers:{'Prefer':'return:minimal'},
+    body:{ duration_seconds: Math.max(0, Math.round(Number(sec) || 0)) }
+  });
+}
+/* 공유 DB에 duration_seconds 컬럼이 있고 이 기기가 알고 있는 길이가 있으면 채워 넣는다 */
+function backfillCloudDurations(){
+  if(!cloud.active || !cloud.hasDurationCol || shared || cloud.durBackfillBusy) return;
+  const todo = [];
+  (videos || []).forEach(v=>{
+    if(!v || !v.ytId) return;
+    if((Number(v.durationSec) || 0) > 0) return;
+    const d = durOf(v);
+    if(d > 0) todo.push({ id: v.id, sec: d });
+  });
+  if(!todo.length) return;
+  cloud.durBackfillBusy = true;
+  (async ()=>{
+    try{
+      for(const t of todo){
+        await cloudPatchDuration(t.id, t.sec);
+        const lv = videos.find(x=> x.id === t.id);
+        if(lv) lv.durationSec = t.sec;
+      }
+    }catch(e){ /* 실패는 조용히 넘기고 다음 폴링·방문에서 다시 시도 */ }
+    finally{ cloud.durBackfillBusy = false; }
+  })();
+}
+function applyResolvedDuration(ytId, sec){
+  sec = Math.max(0, Math.round(Number(sec) || 0));
+  if(!(sec > 0)) return;
+  durationCache[ytId] = sec;
+  lsSet(KEY.durations, durationCache);
+  const ids = [];
+  (videos || []).forEach(v=>{ if(v && v.ytId === ytId){ v.durationSec = sec; ids.push(v.id); } });
+  lsSet(KEY.videos, videos);
+  if(shared && Array.isArray(shared.videos)) shared.videos.forEach(v=>{ if(v && v.ytId === ytId) v.durationSec = sec; });
+  if(cloud.active && cloud.hasDurationCol && !shared && ids.length){
+    ids.forEach(id=>{ cloudPatchDuration(id, sec).catch(()=>{ /* 컬럼·네트워크 문제로 실패해도 이 기기에는 표시됨 */ }); });
+  }
+  refreshDurationUI();
+}
+function refreshDurationUI(){
+  if(!durResolve.booted) return;
+  try{
+    const r = parseHash();
+    const ae = document.activeElement;
+    const main = document.getElementById('main');
+    const typing = !!(ae && main && main.contains(ae) && /^(INPUT|TEXTAREA)$/.test(ae.tagName));
+    if(r.view === 'watch'){
+      if(typing) return;
+      const wid = currentWatchId();
+      if(wid && findVideo(wid)) refreshWatchLive(wid);
+      return;
+    }
+    if(r.view === 'home' || r.view === 'liked' || r.view === 'history'){
+      if(typing) return;
+      render();
+    }
+  }catch(e){}
+}
+function pendingDurationVideos(){
+  const seen = new Set(), out = [];
+  (V() || []).forEach(v=>{
+    if(!v || !v.ytId || seen.has(v.ytId)) return;
+    if(durOf(v) > 0) return;
+    if(v.type === 'live') return;
+    seen.add(v.ytId); out.push(v);
+  });
+  return out;
+}
+function loadYouTubeIframeApi(){
+  if(durResolve.apiPromise) return durResolve.apiPromise;
+  durResolve.apiPromise = new Promise(resolve=>{
+    if(window.YT && window.YT.Player){ resolve(true); return; }
+    let done = false;
+    const finish = ok => { if(done) return; done = true; resolve(ok); };
+    const prevReady = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = function(){
+      try{ if(typeof prevReady === 'function') prevReady.apply(this, arguments); }catch(e){}
+      finish(true);
+    };
+    const s = document.createElement('script');
+    s.src = 'https://www.youtube.com/iframe_api';
+    s.async = true;
+    s.onload = ()=>{
+      const t0 = Date.now();
+      const tick = ()=>{
+        if(done) return;
+        if(window.YT && window.YT.Player){ finish(true); return; }
+        if(Date.now() - t0 > 8000){ finish(false); return; }
+        setTimeout(tick, 120);
+      };
+      tick();
+    };
+    s.onerror = ()=> finish(false);
+    document.head.appendChild(s);
+  });
+  return durResolve.apiPromise;
+}
+function resolveOneDuration(ytId, timeoutMs){
+  return new Promise(resolve=>{
+    let settled = false, player = null;
+    const host = durResolve.host || (durResolve.host = (()=>{
+      const d = document.createElement('div');
+      d.id = 'moonilDurHost';
+      d.setAttribute('aria-hidden', 'true');
+      d.style.cssText = 'position:fixed;left:-9999px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;';
+      document.body.appendChild(d);
+      return d;
+    })());
+    const slot = document.createElement('div');
+    host.appendChild(slot);
+    const done = val => {
+      if(settled) return; settled = true;
+      try{ if(player && typeof player.destroy === 'function') player.destroy(); }catch(e){}
+      try{ slot.remove(); }catch(e){}
+      resolve(Math.max(0, Math.round(Number(val) || 0)));
+    };
+    try{
+      player = new window.YT.Player(slot, {
+        width: '160', height: '90', videoId: ytId,
+        playerVars: { autoplay: 0, controls: 0, mute: 1, rel: 0, playsinline: 1, iv_load_policy: 3 },
+        events: {
+          onReady: e => { setTimeout(()=>{ let d = 0; try{ d = e.target.getDuration(); }catch(err){} done(d); }, 250); },
+          onError: () => done(0)
+        }
+      });
+    }catch(e){ done(0); return; }
+    setTimeout(()=>done(0), timeoutMs || 15000);
+  });
+}
+function kickDurationResolver(){
+  if(shared || durResolve.running) return;
+  if(!durResolve.seedPromise) durResolve.seedPromise = loadDurationSeed();
+  if(!durResolve.seedLoaded){
+    if(!durResolve.waitingSeed){
+      durResolve.waitingSeed = true;
+      durResolve.seedPromise.then(()=>{ durResolve.waitingSeed = false; kickDurationResolver(); });
+    }
+    return;
+  }
+  if(durResolve.total >= DUR_MAX_PER_LOAD) return;
+  const missing = pendingDurationVideos().filter(v=> !durResolve.tried[v.ytId] && !durResolve.failed[v.ytId]);
+  if(!missing.length) return;
+  durResolve.running = true;
+  (async ()=>{
+    let ok = false;
+    try{ ok = await loadYouTubeIframeApi(); }catch(e){ ok = false; }
+    if(!ok || !(window.YT && window.YT.Player)){ durResolve.running = false; return; }
+    for(const v of missing){
+      if(durResolve.total >= DUR_MAX_PER_LOAD) break;
+      const ytId = v.ytId;
+      if(durResolve.tried[ytId] || durResolve.failed[ytId]) continue;
+      durResolve.tried[ytId] = true;
+      if(durOf(v) > 0) continue;
+      const sec = await resolveOneDuration(ytId, 15000);
+      durResolve.total++;
+      if(sec > 0) applyResolvedDuration(ytId, sec);
+      else durResolve.failed[ytId] = Date.now();
+      await new Promise(r=> setTimeout(r, 120));
+    }
+    durResolve.running = false;
+    const more = pendingDurationVideos().filter(v=> !durResolve.tried[v.ytId] && !durResolve.failed[v.ytId]);
+    if(more.length && durResolve.total < DUR_MAX_PER_LOAD) kickDurationResolver();
+  })();
+}
+/* 실제 헤더 높이를 CSS 변수(--hdr-h)로 반영 — 모바일 2줄 헤더에서도 고정 칩바·사이드바·본문 여백이 정확히 붙는다 */
+function syncHdrHeight(){
+  const el = document.getElementById('hdr');
+  if(!el) return;
+  const h = Math.round(el.getBoundingClientRect().height);
+  if(h > 0) document.documentElement.style.setProperty('--hdr-h', h + 'px');
+}
+
 /* ---------- init ---------- */
 applyTheme(theme);
 applyShareLabels();
+syncHdrHeight();
+window.addEventListener('resize', syncHdrHeight);
+window.addEventListener('orientationchange', ()=> setTimeout(syncHdrHeight, 150));
+if(typeof ResizeObserver !== 'undefined'){ try{ new ResizeObserver(syncHdrHeight).observe(document.getElementById('hdr')); }catch(e){} }
 $('#qClear').classList.toggle('show', !!query);
 window.addEventListener('hashchange', ()=>{
   if(location.hash.startsWith('#share=')) handleShareFromHash();
@@ -3166,7 +3447,9 @@ window.addEventListener('hashchange', ()=>{
 });
 (async function boot(){
   if(location.hash.startsWith('#share=')){
+    durResolve.seedPromise = loadDurationSeed();
     await handleShareFromHash();
+    durResolve.booted = true;
     if(cloud.enabled) cloudInit();
     return;
   }
@@ -3174,7 +3457,9 @@ window.addEventListener('hashchange', ()=>{
     const raw = sessionStorage.getItem(SKEY);
     if(raw){ const sh = shareFromPayload(JSON.parse(raw)); if(sh) shared = sh; }
   }catch(e){}
+  durResolve.seedPromise = loadDurationSeed();
   render();
+  durResolve.booted = true;
   if(cloud.enabled){
     const ok = await cloudInit();
     if(!ok && !shared) loadDefaultVideos();
@@ -3196,7 +3481,13 @@ window.MOONIL = {
   get guestNick(){ return guestNick; },
   get guestId(){ return guestId; },
   get comments(){ return comments; },
-  get cloud(){ return { enabled: cloud.enabled, active: cloud.active, hasViewCount: cloud.hasViewCount, commentsTable: cloud.commentsTable, hasPinCol: cloud.hasPinCol }; },
+  get cloud(){ return { enabled: cloud.enabled, active: cloud.active, hasViewCount: cloud.hasViewCount, hasDurationCol: cloud.hasDurationCol, commentsTable: cloud.commentsTable, hasPinCol: cloud.hasPinCol }; },
+  get durationSeed(){ return durationSeed; },
+  get durationCache(){ return durationCache; },
+  get commentCounts(){ return commentCounts; },
+  fmtDuration,
+  durOf,
+  commentCountOf,
   storageKeys: KEY
 };
 window.MyTube = window.MOONIL; // 이전 이름 호환

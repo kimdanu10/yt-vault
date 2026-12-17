@@ -5,7 +5,7 @@
 -- 그다음 index.html 상단의 SUPABASE_URL · SUPABASE_ANON_KEY 를 채우면
 -- 모든 기기·모든 사람이 같은 영상 목록·재생목록·리스트·댓글을 실시간으로 함께 씁니다.
 --
--- · moonil_videos    : 저장된 유튜브 영상 (재생목록 category + 세부 리스트 list_name + 조회수 view_count)
+-- · moonil_videos    : 저장된 유튜브 영상 (재생목록 category + 세부 리스트 list_name + 조회수 view_count + 영상 길이 duration_seconds(초))
 -- · moonil_playlists : 재생목록 이름 (사용자가 추가·이름 변경·삭제)
 -- · moonil_lists     : 재생목록 안의 세부 리스트 (선택 사항, 사용자가 추가·이름 변경·삭제)
 -- · moonil_comments  : 영상 댓글 (기기별 author_id, 관리자 댓글 is_admin, 고정 댓글 is_pinned, 작성자 이름 author)
@@ -26,12 +26,14 @@ create table if not exists public.moonil_videos (
   memo        text not null default '',
   added_at    timestamptz not null default now(),
   updated_at  timestamptz not null default now(),
-  view_count  integer not null default 0
+  view_count  integer not null default 0,
+  duration_seconds integer not null default 0
 );
 
 -- 이미 moonil_videos 를 만들어 둔 프로젝트라면 아래 컬럼들이 추가됨
 alter table public.moonil_videos add column if not exists list_name text not null default '';
 alter table public.moonil_videos add column if not exists view_count integer not null default 0;
+alter table public.moonil_videos add column if not exists duration_seconds integer not null default 0;
 
 create table if not exists public.moonil_playlists (
   name       text primary key check (char_length(name) between 1 and 60),
